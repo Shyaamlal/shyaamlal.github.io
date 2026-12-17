@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf6eb">
+<meta name="description" content="Mindspace is a digital journal. See how the words you speak or type come back to you over the weeks.">
+<title>Mindspace · A digital journal</title>
+<style>
+:root{
+ --paper:#faf6eb; --ink:#113943; --blue:#22555b; --rust:#a43d22;
+ --hair:#b5c3b9; --serif:Georgia,'Times New Roman',serif; --body:'Segoe UI',Helvetica,Arial,sans-serif;
+ --edge:max(6.6vw,(100vw - 1420px)/2);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:12px}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.58 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,blockquote,figure{margin:0}
+h1,h2,h3,blockquote{font-family:var(--serif);font-weight:400;text-wrap:balance}
+h2{font-size:clamp(42px,4.6vw,76px);line-height:1.07;letter-spacing:-.05em}
+h3{font-size:clamp(30px,3vw,46px);letter-spacing:-.04em;line-height:1.15}
+a,button,input{font:inherit;color:inherit}
+a{text-decoration:none}
+button{border:none;background:none;cursor:pointer;padding:0}
+button,a{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:12px;transition:background .22s,color .22s}
+button,a,input{touch-action:manipulation}
+:focus-visible{outline:3px solid #aa3716;outline-offset:5px}
+[hidden]{display:none!important}
+svg{display:block;flex:none}
+.skip{position:absolute;z-index:10;left:8px;top:-150px;background:white;padding:10px 24px}
+.skip:focus{top:12px}
+.pill{color:#fffdf5;background:var(--ink);border-radius:4em;font-size:16px;font-weight:550;padding:14px 25px;line-height:1.35}
+.pill:hover{background:#275c5f}
+.arrow{width:20px;height:20px}
+.label{display:flex;align-items:center;gap:13px;font:650 12px/1.45 var(--body);letter-spacing:.18em;text-transform:uppercase}
+.hero{isolation:isolate;position:relative;overflow:hidden;background:var(--paper);height:clamp(max(740px,62.5vw),100svh,max(820px,70vw))}
+header{display:flex;align-items:center;justify-content:space-between;margin:0 var(--edge);padding-top:clamp(24px,3.8vh,56px)}
+.brand{font:normal clamp(27px,2.1vw,36px)/1 var(--serif);letter-spacing:-.05em;gap:10px}
+.brand svg{width:1.55em;height:1.24em}
+nav{display:flex;align-items:center;gap:clamp(28px,3vw,56px);font-size:16px;font-weight:500}
+nav a:not(.pill):hover,.text-link:hover{text-decoration:underline;text-underline-offset:6px}
+nav .pill{padding:13px 22px}
+.intro{position:absolute;left:calc(var(--edge) + 2.2vw);top:17%;max-width:76%}
+.intro .label{color:#305659;font-size:clamp(12px,.92vw,16px)}
+.intro .label svg{color:#b7492e;width:38px;height:26px}
+h1{font-family:'Times New Roman',Times,serif;font-size:clamp(46px,4.5vw,90px);letter-spacing:-.045em;line-height:1.02;margin:.25em 0 .4em;max-width:15em}
+h1 em{font-weight:400;letter-spacing:-.057em}
+.intro p{font-size:clamp(19px,1.49vw,28px);line-height:1.5;letter-spacing:-.014em;width:24.6em;max-width:46vw;text-wrap:pretty}
+.follow{font-size:clamp(17px,1.23vw,22px);font-weight:600;gap:15px;letter-spacing:-.018em;margin-top:clamp(24px,2vw,60px)}
+.follow span{height:46px;width:46px;display:grid;place-items:center;border:1.4px solid;border-radius:50%;transition:background .25s,color .25s}
+.follow:hover span{background:var(--ink);color:var(--paper)}
+.lake{position:absolute;inset:0;width:100%;height:100%;z-index:-3}
+.birds{transform:translate(250px,-30px)}
+.paper{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;mix-blend-mode:multiply;opacity:.27}
+.boat-motion{animation:bob 4.9s ease-in-out 1;transform-origin:1000px 726px}
+@keyframes bob{0%,100%{transform:translateY(1px) rotate(-.8deg)}50%{transform:translateY(-3px) rotate(1deg)}}
+.ripple{animation:ripple 4.9s ease-out 1;transform-origin:1000px 736px}
+@keyframes ripple{0%{transform:scale(.6);opacity:0}24%{opacity:.82}100%{transform:scale(1);opacity:.8}}
+@media(max-width:1050px){
+ .birds{transform:translate(96px,-20px)}.intro{left:6.6vw;top:17%}h1{font-size:7vw}.intro p{font-size:18px}
+ .hero{height:clamp(700px,92svh,78vw)}
+}
+@media(max-width:760px){
+ :root{--edge:6vw}
+ body{font-size:17px}
+ .hero{height:auto;min-height:0;display:flex;flex-direction:column}
+ header{padding-top:18px}.brand{font-size:24px;gap:6px}nav a:not(.pill){display:none}
+ nav .pill{font-size:14px;padding:11px 16px;gap:6px}
+ nav .arrow{width:17px;height:17px}
+ .birds{transform:none}.intro{position:relative;left:0;max-width:none;top:auto;margin:clamp(54px,8.5svh,90px) var(--edge) 0}
+ h1{font-size:min(10.6vw,54px);margin:.29em 0 .4em;line-height:1.02}
+ h1 span{display:block}.intro .label{font-size:11px;gap:10px}.intro .label svg{width:33px;height:22px}
+ .intro p{font-size:clamp(17px,4.65vw,21px);line-height:1.48;max-width:25em;width:auto}
+ .follow{margin-top:22px;font-size:16px;gap:12px}.follow span{width:44px;height:44px}
+ .lake{position:relative;height:auto;aspect-ratio:820/740;width:100%;margin-top:-3vw}
+}
+@media(max-width:365px){nav .pill{padding:10px 12px;font-size:13px}.brand{font-size:21px}}
+.sr{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.journal{padding:clamp(72px,8vw,134px) var(--edge);text-align:center;background:linear-gradient(#f9f6ec,#e1efea)}
+.page{max-width:880px;margin:auto}
+.lead{max-width:32em;text-wrap:pretty;margin:22px auto 28px}
+.switch{display:inline-flex;gap:4px;padding:4px;border:1px solid #769690;border-radius:4em}
+.switch button{font-weight:550;border-radius:4em;min-width:110px}
+.switch [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.switch [aria-pressed=false]:hover{background:#d5e5de}
+#journey{scroll-margin-top:20px}
+.course{position:relative;display:grid;grid-template-columns:repeat(4,1fr);margin:38px auto 0;max-width:720px}
+.route,.traveller{position:absolute;pointer-events:none}
+.route{inset:0;width:100%;height:70px}
+.traveller{top:var(--y,42px);left:var(--x,12.5%);width:74px;transform:translate(-50%,-90%);transition:left .85s cubic-bezier(.36,.03,.24,1),top .85s}
+.course button{font-size:16px;position:relative;font-weight:500;min-height:96px;padding-top:58px}
+.course button::before{content:'';position:absolute;top:var(--point);height:9px;width:9px;border-radius:100%;background:#43706c;transform:translateY(-50%);box-shadow:0 0 0 5px #eff4eb}
+.course [data-week="0"]{--point:41px}.course [data-week="1"]{--point:33px}.course [data-week="2"]{--point:51px}.course [data-week="3"]{--point:27px}
+.course [aria-current]::before{display:none}
+.course button:hover,.course [aria-current]{color:var(--rust);text-decoration:underline;text-underline-offset:7px}
+.course [aria-current]{font-weight:700}
+#entry{margin:38px auto 26px;max-width:740px}
+#entry:focus{outline:none}
+#entry .label{justify-content:center;color:var(--rust);margin-bottom:18px}
+#entry h3{margin:14px auto 24px}
+#entry blockquote{font-size:clamp(29px,3vw,48px);font-style:italic;line-height:1.26;letter-spacing:-.03em;max-width:19em;margin:auto}
+#entry .hint{margin:20px auto 0;max-width:31em;text-wrap:pretty}
+.lines{list-style:none;padding:0;text-align:left;margin:1.5em 0;line-height:1.38}
+.lines li{display:grid;grid-template-columns:8.5em auto;padding:15px 0;border-top:1px solid var(--hair);gap:10px}
+.lines li+li.related{border:0;padding-top:0}
+.lines span{font:600 17px/1.6 var(--body);color:var(--blue)}
+.lines q{font:400 clamp(21px,1.7vw,28px)/1.34 var(--serif)}
+.ask{padding-top:27px;margin-top:30px;border-top:1px solid var(--hair)}
+.ask p{max-width:31em;margin:0 auto 20px;text-wrap:pretty}
+.ask em{display:block;color:var(--rust);font:italic 1.65em/1.25 var(--serif);margin:18px 0}
+#next{padding:16px 27px;min-width:154px}
+.how,footer{padding:0 var(--edge)}
+.spread,.trust,.end,.invitation{max-width:1130px;margin:auto}
+.spread{padding:clamp(70px,8vw,138px) 0;display:grid;grid-template-columns:43% 1fr;gap:5%}
+.aside p{max-width:18em;margin-top:22px}
+.fold{width:min(80%,300px);margin-top:30px}
+.steps{list-style:none;padding:0;margin:0;counter-reset:steps}
+.steps li{position:relative;counter-increment:steps;padding-left:52px}
+.steps li:before{content:counter(steps,decimal-leading-zero);color:var(--rust);font:italic 24px/1.3 var(--serif);position:absolute;left:0;top:.2em}
+.how h3{font-size:clamp(29px,2.6vw,41px);margin-bottom:12px;overflow-wrap:anywhere}
+.steps li+li,article+article{margin-top:40px;padding-top:36px;border-top:1px solid var(--hair)}
+.steps li+li:before{top:calc(36px + .2em)}
+.helpers{border-top:1px solid var(--hair)}
+label{display:block;margin:20px 0 6px;font-size:17px;font-weight:600}
+input{display:block;min-height:48px;width:min(100%,290px);border:1px solid #708984;border-radius:6px;background:#fffcf6;padding:10px 14px}
+input::placeholder{color:#536865}
+.trust{border-top:1px solid var(--hair);padding:48px 0;display:flex;align-items:center;gap:18px;justify-content:center}
+.quiet{min-height:90svh;display:grid;align-content:center;justify-items:center;text-align:center;padding:clamp(120px,13vw,240px) var(--edge);background:linear-gradient(var(--paper) 10%,#e0efe8 75%,#c4e1da)}
+.quiet p{font:400 clamp(38px,4.6vw,80px)/1.16 var(--serif);max-width:16em;letter-spacing:-.05em;text-wrap:balance}
+.quiet p em{display:block;margin-top:.4em;color:#265e60}
+.still{width:min(100%,440px);margin-top:32px}
+footer{color:var(--paper);background:var(--ink)}
+footer :focus-visible{outline-color:#fed2b4}
+.invitation,.end{display:flex;align-items:center;justify-content:space-between;gap:38px}
+.invitation{padding:clamp(80px,9vw,145px) 0}
+.invitation p{max-width:33em;margin-top:24px}
+.invitation .pill{color:var(--ink);background:var(--paper);white-space:nowrap;font-size:18px;padding:17px 30px}
+.invitation .pill:hover{background:#ffd9bc}
+.end{padding:32px 0;border-top:1px solid #598084;gap:10px;font-size:16px}
+@media(max-width:850px){
+ .spread{display:block}.aside{margin-bottom:38px}.aside p{max-width:none;margin-top:14px}
+ .fold{margin-top:14px;width:210px}
+ .invitation{display:block}.invitation .pill{margin-top:28px}
+ .steps li{padding-left:42px}
+ .trust{align-items:flex-start}
+}
+@media(max-width:560px){
+ .journal{padding-top:66px}
+ .lead{margin-top:18px}
+ .course{margin-top:30px}.course button{font-size:15px}
+ #entry{margin-top:24px}
+ .lines li{grid-template-columns:1fr;gap:6px}
+ .lines li+li.related{padding-top:6px}
+ .traveller{width:60px}
+ .end .text-link{font-size:14px;gap:4px}
+ .end .brand{font-size:21px}
+ .quiet p{font-size:clamp(32px,8.5vw,43px)}
+ .steps li:before{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+ <symbol id="mark" viewBox="0 0 52 38">
+  <path d="M2 13l16 5L30 2l9 15 11-4-10 14H13zM18 18l15 5 6-6M13 27l20-4 7 4M30 2l3 21" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M4 31q6-2 12 0t12 0 12 0 9 0M17 35q6 2 12 0t10 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+ </symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="boat" viewBox="0 0 220 107">
+  <path fill="#9c351e" d="M1 22l105 23 113-28-38 76-128 8z"/>
+  <path fill="#fb8651" d="M53 80L121 1l49 71z"/>
+  <path fill="#da4726" d="M121 1l-9 75 58-4z"/>
+  <path fill="#f35a31" d="M1 22l130 52 88-57-37 76-127 8z"/>
+  <path fill="#c43921" d="M54 101l165-84-37 76z"/>
+  <path fill="#ed5028" d="M144 56l75-39-37 76z"/>
+  <path fill="#8b3022" d="M54 101l68-36 3 2z"/>
+  <path d="M2 22l120 44m-67 34 164-83M72 47l49-46" fill="none" stroke="#ffc28c" stroke-width="1.5"/>
+ </symbol>
+</defs>
+</svg>
+<a href="#story" class="skip">Skip to the journal</a>
+<main>
+<div class="hero" id="top">
+<header>
+ <a href="#top" class="brand"><svg aria-hidden="true"><use href="#mark"/></svg>Mindspace</a>
+ <nav aria-label="Main"><a href="#story">The journal</a><a href="#how">How it works</a><a href="#access" class="pill">Get early access <svg aria-hidden="true" class="arrow" style="transform:rotate(-45deg)"><use href="#arrow"/></svg></a></nav>
+</header>
+<div class="intro">
+ <h1>A digital journal that helps you <em>clear your head</em> and see what repeats.</h1>
+ <p>Say or type what’s on your mind. Mindspace keeps every word.</p>
+ <a class="follow" href="#story"><span><svg aria-hidden="true" class="arrow" style="transform:rotate(90deg)"><use href="#arrow"/></svg></span>Follow a thought</a>
+</div>
+<svg class="lake" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1">
+ <stop stop-color="#fcf9ef"/><stop offset=".46" stop-color="#fbf5e8"/><stop offset=".8" stop-color="#f9eaca"/><stop offset="1" stop-color="#ffdeb4"/>
+ </linearGradient>
+ <linearGradient id="water" x2=".05" y2="1">
+ <stop stop-color="#fff0d3"/><stop offset=".25" stop-color="#bad6ce"/><stop offset=".63" stop-color="#80b4b2"/><stop offset="1" stop-color="#4f8d91"/>
+ </linearGradient>
+ <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#f48958"/><stop offset="1" stop-color="#ffb574"/></linearGradient>
+ <linearGradient id="wake" x1="0%" x2="100%"><stop stop-color="#ffefd0" stop-opacity="0"/><stop offset=".5" stop-color="#ffeac1"/><stop offset="1" stop-color="#ffefd0" stop-opacity="0"/></linearGradient>
+ <filter id="wash" x="-4%" y="-8%" width="108%" height="116%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency=".037 .19" numOctaves="3" result="fibers" seed="3"/>
+  <feDisplacementMap in="SourceGraphic" in2="fibers" scale="8" xChannelSelector="R" yChannelSelector="G"/>
+ </filter>
+ <path id="gull" d="M-21-5Q-10-7 0 2Q9-6 19-4Q8-3 0 6Q-10-3-21-5" fill="#204755"/>
+</defs>
+<path fill="url(#sky)" d="M0 0H1440V620H0z"/>
+<ellipse id="disc" cx="1110" cy="391" rx="95" ry="95" fill="url(#sun)"/>
+<g id="clouds"></g>
+<g class="birds"><use href="#gull" transform="translate(813 282) rotate(-12) scale(.76)"/><use href="#gull" transform="translate(875 248) rotate(8) scale(.97)"/><use href="#gull" transform="translate(911 280) rotate(-10) scale(.54)"/><use href="#gull" transform="translate(965 218) rotate(9) scale(.45)"/><use href="#gull" transform="translate(786 243) rotate(-14) scale(.43)"/></g>
+<path d="M0 607H1440V900H0z" fill="url(#water)"/>
+<path d="M845 608h536v292H845z" fill="url(#wake)" opacity=".49"/>
+<g id="distance" filter="url(#wash)"></g>
+<g id="shore"></g>
+<g id="waves"></g>
+<g id="reflection"></g>
+<g class="ripple" fill="none" stroke="#fff4d7" stroke-width="2" opacity=".8"><ellipse cx="1000" cy="736" rx="186" ry="14"/><ellipse cx="1000" cy="736" rx="213" ry="18"/></g>
+<g class="boat-motion"><use href="#boat" x="892" y="630" width="216" height="105" transform="rotate(-2 1000 736)"/></g>
+<g id="reeds"></g>
+</svg>
+<svg class="paper" aria-hidden="true"><filter id="grain"><feTurbulence baseFrequency=".59" numOctaves="3" type="fractalNoise" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope="1.5"/></feComponentTransfer></filter><rect width="100%" height="100%" filter="url(#grain)" opacity=".56"/></svg>
+</div>
+<section id="story" class="journal" aria-labelledby="story-title">
+ <div class="page">
+  <h2 id="story-title">What keeps coming back to you?</h2>
+  <p class="lead">Whether you keep a journal or not, you’ve probably said something like this to yourself and never heard it again. Mindspace doesn’t tell you what your words mean. It puts them side by side and asks.</p>
+  <div class="switch" role="group" aria-label="Choose an example journal">
+   <button type="button" aria-pressed="true" data-person="Alex">Alex</button>
+   <button type="button" aria-pressed="false" data-person="Maya">Maya</button>
+  </div>
+  <div id="journey">
+   <div class="course" role="group" aria-label="Explore four weeks">
+    <svg class="route" viewBox="0 0 720 70" preserveAspectRatio="none" aria-hidden="true">
+     <path d="M0 42C78 60 163 16 257 31S403 66 492 43 640 14 720 29" stroke="#607f7c" stroke-dasharray="3 6" stroke-linecap="round" fill="none" stroke-width="1.5"/>
+    </svg>
+    <svg class="traveller" viewBox="0 0 74 42" aria-hidden="true"><use href="#boat" width="74" height="36"/><path d="M16 38q9-2 17 0t16 0 14 0" fill="none" stroke="#638c87" stroke-width="1.5"/></svg>
+    <button type="button" aria-current="step" data-week="0">Week 1</button>
+    <button type="button" data-week="1">Week 2</button>
+    <button type="button" data-week="2">Week 3</button>
+    <button type="button" data-week="3">Week 4</button>
+   </div>
+   <div id="entry" tabindex="-1" aria-live="polite" aria-atomic="true"></div>
+   <noscript>Turn on JavaScript to explore the two example journals.</noscript>
+   <button class="pill" id="next" type="button"><span>Review</span><svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></button>
+  </div>
+ </div>
+</section>
+<section class="how" id="how" aria-labelledby="how-title">
+ <div class="spread">
+  <div class="aside">
+   <h2 id="how-title">How it works</h2>
+   <svg class="fold" viewBox="0 0 300 120" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+     <path d="M4 35l59-9 13 51-60 9z"/><path d="M34 31l12 51M10 60l60-8" stroke-dasharray="3 4"/>
+     <path d="M106 70l34-42 38 36 2 12-73 6zM106 70l72-6m-38-36 4 38m-37 16 10-13m63 7-11-11"/>
+     <path d="M218 85q9-3 17 0t19 0 19 0 18 0m-58 6q7 2 15 0t15 0 14 0"/>
+    </g>
+    <use href="#boat" x="206" y="33" width="94" height="48"/>
+   </svg>
+  </div>
+  <ol class="steps">
+   <li><h3>Say what comes to mind.</h3><p>Tap once on your phone’s lock screen. Speak or type. A few words are enough.</p></li>
+   <li><h3>Tap Review.</h3><p>Mindspace uses AI to sort your lines. You get them back, word for word, beside earlier ones that sound like them.</p></li>
+   <li><h3>Name what keeps coming back.</h3><p>If a pattern sounds familiar, give it a name. It gets a page of its own, with every line you’ve given that name, week by week.</p></li>
+  </ol>
+ </div>
+ <p class="trust"><svg aria-hidden="true" width="24" height="28" viewBox="0 0 24 28"><g fill="none" stroke="currentColor" stroke-width="1.65"><rect x="3" y="12" width="18" height="14" rx="3"/><path d="M6 12V8a6 6 0 1 1 12 0v4M12 17v4"/></g></svg>Mindspace uses AI to sort your lines; no person reads them but you. Your words are stored in the EU, and you can delete any of them, or all of them, at any time.</p>
+</section>
+</main>
+<footer id="access">
+ <div class="invitation">
+  <div>
+   <h2>Get early access</h2>
+   <p>Tell me a little about how you keep track of your thoughts now, and I’ll let you know when you can try it.</p>
+  </div>
+  <!-- Replace [EMAIL] with the early access address before publishing. -->
+  <a class="pill" href="mailto:moti.coach@gmail.com?subject=Mindspace%20early%20access">Write to me <svg class="arrow" aria-hidden="true" style="transform:rotate(-45deg)"><use href="#arrow"/></svg></a>
+ </div>
+ <div class="end"><a href="#top" class="brand"><svg aria-hidden="true"><use href="#mark"/></svg>Mindspace</a><a href="#top" class="text-link">Back to top <svg aria-hidden="true" class="arrow" style="transform:rotate(-90deg)"><use href="#arrow"/></svg></a></div>
+</footer>
+<script>
+/* The lake is drawn once, with a fixed seed so that the printed marks stay in place. */
+(()=>{
+ const lake=document.querySelector('.lake'), narrow=matchMedia('(max-width:760px)');
+ function frame(){lake.setAttribute('viewBox',narrow.matches?'620 160 820 740':'0 0 1440 900')}
+ frame();narrow.addEventListener('change',frame);
+ new ResizeObserver(()=>{
+  const ratio=lake.clientWidth/lake.clientHeight*lake.viewBox.baseVal.height/lake.viewBox.baseVal.width;
+  document.getElementById('disc').setAttribute('ry',95*ratio)
+ }).observe(lake);
+ let seed=21733;
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+ const n=x=>Math.round(x*10)/10;
+ const path=(d,c,o=1)=>'<path fill="'+c+'" opacity="'+n(o)+'" d="'+d+'"/>';
+ function dash(x,y,w,h){
+  return 'M'+n(x)+' '+n(y)+'l'+n(w*.32)+' '+n(-h*.6)+' '+n(w*.68)+' '+n(h*.5)+' '+n(-w*.54)+' '+n(h*.65)+'z';
+ }
+ function put(id,marks){document.getElementById(id).innerHTML=marks}
+ let clouds='',mountains='',shore='',waves='',reflection='',reeds='';
+ for(let [x,y,w] of [[863,430,330],[1120,451,300],[1240,335,260],[400,546,500],[942,474,265]]){
+  let d='';for(let i=0;i<48;i++)d+=dash(x+rand()*w*.7,y+(rand()-.5)*rand()*24,w*rand()*.65,rand()*3);
+  clouds+=path(d,'#fff9e7',.5)
+ }
+ put('clouds',clouds);
+ // A broken ridgeline with several scales of detail.
+ function ridge(points,rough){
+  const line=[];
+  function divide(a,b){
+   let span=b[0]-a[0];
+   if(span<=2){line.push(a);return}
+   let mid=[(a[0]+b[0])/2,(a[1]+b[1])/2+(rand()-.5)*Math.pow(span,.68)*rough];
+   divide(a,mid);divide(mid,b)
+  }
+  for(let i=1;i<points.length;i++)divide(points[i-1],points[i]);
+  return line
+ }
+ function hill(points,base,color,rough=1,trees=0){
+  let r=ridge(points,rough),first=r[0][0],pines='',hatch='';
+  let d='M'+r.map(([x,y])=>n(x)+' '+n(y)).join('L')+'V'+base+'H'+first+'Z';
+  for(let [x,y] of r){
+   if(trees){
+    let h=Math.min(trees*(.13+rand()**3),Math.max(1,(base-y)*.91)),w=h*(.055+.12*rand());
+    let tip=n(y-h), fir='M'+n(x)+' '+tip;
+    for(let side of [-1,1]){
+     for(let j=1;j<=7;j++){
+      let i=side<0?j:8-j;
+      fir+='L'+n(x+side*w*i/6*(.45+rand()))+' '+n(tip+i*h/6.5)+'L'+n(x+side*w*i/16)+' '+n(tip+i*h/6.5-h*.056)
+     }
+     if(side<0)fir+='L'+n(x)+' '+n(y+1);
+    }
+    pines+=fir+'Z'
+   }
+   for(let j=0;j<4;j++){
+    const v=y+rand()*(base-y);
+    hatch+=dash(x,v,rand()*16,rand()*1.7)
+   }
+  }
+  let layer=path(d+pines,color)+path(hatch,'#f8eaca',.1);
+  if(!trees)mountains+=layer;
+  else{
+   let mirror='',line='';
+   for(let [x,y] of r){
+    mirror+=dash(x-12,base+rand()*(base-y)*.48,rand()*65,rand()*3.8);
+    line+=dash(x-18,base+rand()*5,rand()*50,rand()*1.5)
+   }
+   shore+=path(mirror,color,.4)+layer+path(line,color,.9)
+  }
+ }
+ hill([[400,610],[548,593],[620,566],[699,555],[793,516],[834,529],[924,485],[1006,504],[1083,472],[1141,492],[1230,421],[1283,454],[1450,387]],609,'#d7cdb5',1.45);
+ hill([[490,608],[604,575],[721,582],[795,548],[840,562],[945,535],[1000,549],[1114,499],[1160,481],[1206,487],[1360,389],[1450,357]],610,'#a8bebb',1.2);
+ hill([[706,608],[822,583],[937,576],[1007,548],[1109,560],[1208,519],[1280,461],[1360,444],[1450,384]],611,'#779d9f',1.1);
+ hill([[-4,560],[67,581],[206,602],[316,593],[431,603],[608,605],[756,584],[832,600],[870,612]],612,'#b1c6b8',.8);
+ hill([[954,611],[1067,596],[1143,564],[1237,553],[1320,496],[1397,474],[1446,439]],615,'#548386',.65,19);
+ hill([[1118,617],[1212,592],[1302,578],[1382,536],[1444,524]],624,'#2d6369',.65,33);
+ hill([[1220,626],[1330,601],[1402,576],[1446,555]],632,'#164954',.6,69);
+ hill([[-4,582],[58,596],[122,603],[217,612],[367,622],[502,625]],627,'#618b87',.7,22);
+ hill([[-4,601],[90,621],[146,619],[221,641],[340,650]],652,'#2e646a',.6,44);
+ put('distance',mountains);put('shore',shore);
+ for(let [c,o] of [['#fff4d5',.7],['#fff7dd',.5],['#37737b',.3],['#285660',.2],['#fdffff',.4]]){
+  let d='';
+  for(let i=0;i<490;i++){
+   let x=rand()*1540-75,t=rand(),y=609+t*300;
+   if(y<628&&x>1160||y<655&&x<320)continue;
+   d+=dash(x,y,(.3+rand()**2)*(43+95*t),(.3+rand())*(1+1.6*t))
+  }
+  waves+=path(d,c,o)
+ }
+ let glitter='';
+ for(let i=0;i<440;i++){
+  let t=rand()**1.6, x=1102+(rand()+rand()-1)*(88+t*166);
+  glitter+=dash(x-17,610+t*288,3+rand()*54,1+rand()*3)
+ }
+ waves+=path(glitter,'#fff4d2',.9);
+ put('waves',waves);
+ for(let [c,o] of [['#20555b',.6],['#9b3820',.6],['#e74b2c',.8],['#ff9451',.8],['#fff4d5',.9]]){
+  let d='';
+  for(let i=0;i<108;i++){
+   const t=rand()**2;
+   let y=725+86*t,x=990+(rand()+rand()-1)*(122-t*62)+23*t;
+   if(c==='#20555b'){y=733+rand()*11;x=864+rand()*196}
+   if(c==='#9b3820')y=728+rand()*29;
+   if(c==='#fff4d5'){y+=10;x+=rand()*95-40}
+   d+=dash(x,y,rand()*62+5,rand()*4+1)
+  }
+  reflection+=path(d,c,o)
+ }
+ put('reflection',reflection);
+ // Wild grasses at the near bank
+ for(let [c,scale] of [['#487d7b',1.1],['#255a5f',1],['#103f4a',.91]]){
+  let d='';
+  for(let i=0;i<160;i++){
+   let x=rand()**1.55*382-45,h=(.16+rand()**2)*Math.max(30,248-x*.67)*scale,y=918-h,bend=(rand()-.35)*h*.88;
+   d+='M'+n(x)+' 921Q'+n(x+bend*.23)+' '+n(918-h*.72)+' '+n(x+bend)+' '+n(y)+'Q'+n(x+bend*.23+8)+' '+n(918-h*.66)+' '+n(x+5)+' 921Z';
+   if(h>84&&rand()<.29){
+    for(let k=0;k<28;k++){
+     let u=rand(),xx=x+bend-u*bend*.36,yy=y+h*u*.14;
+     d+='M'+n(xx)+' '+n(yy)+'q'+n(15*(rand()-.5))+' -6 '+n(bend*.1+rand()*16-8)+' -14l'+n(-bend*.08)+' 10Z'
+    }
+   }
+  }
+  reeds+=path(d,c)
+ }
+ put('reeds',reeds);
+})();
+</script>
+<script>
+const journals = {
+ Alex:{
+  opening:1, title:'the inner judge',
+  lines:[
+   ['To do','heater still broken, call the landlord'],
+   ['Not sorted yet',"told Sam I'd help with the move and then felt resentful all afternoon"],
+   ['Not sorted yet',`a voice saying "you promised, you can't back out now". loud.`],
+   ['Open question','why does rest feel like something I have to earn?'],
+   ['Noticed','walked by the lake, no phone. quieter after.'],
+   ['Week 2',"said yes to covering Jonas's shift. again."],
+   ['Week 2','you said you would, so do it'],
+   ['Week 3',"don't let them down"],
+   ['Week 4',"can't skip the dinner, I said I'd go"]
+  ],
+  sorted:[0,3,4,1,2],pairs:[[1,5],[2,6]],pattern:[1,2,5,6,7,8],
+  question:'Do these sound like one voice in you?',
+  contrast:'An AI journal might say, “It sounds like you struggle with people-pleasing...” Mindspace puts the lines together and asks.',
+  answer:'“yes, the inner judge”'
+ },
+ Maya:{
+  opening:1, title:'the one waiting for news',
+  lines:[
+   ['To do','dentist thursday 9:30'],
+   ['Not sorted yet','picked up my phone four times at dinner. nothing new.'],
+   ['Open question','why am I always tired by 3pm?'],
+   ['Noticed','forgot my phone on the walk. felt lighter.'],
+   ['Week 2','checked email before I was even out of bed.'],
+   ['Week 2',"still tired by 3pm. coffee didn't help."],
+   ['Week 3','refreshed the group chat on the bus. "someone might have written." no one had.'],
+   ['Week 3','what am I waiting to hear?'],
+   ['Week 4','reached for my phone the second the meeting ended. "just one more check."']
+  ],
+  sorted:[0,2,1,3],pairs:[[1,4],[2,5]],pattern:[1,4,6,7,8],
+  question:'Do these sound like one voice in you?',
+  contrast:'What do these lines have in common? Mindspace leaves that to Maya.',
+  answer:'“the one waiting for news”'
+ }
+};
+const el=id=>document.getElementById(id);
+const course=document.querySelector('.course');
+let person='Alex', week=0, reviewed=false;
+function render(){
+ const journal=journals[person], {lines,pattern}=journal;
+ document.querySelectorAll('[data-person]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.person===person)));
+ document.querySelectorAll('[data-week]').forEach(b=>{
+  if(+b.dataset.week===week){
+   b.setAttribute('aria-current','step');
+   course.style.setProperty('--x',(12.5+week*25)+'%');
+   course.style.setProperty('--y',getComputedStyle(b).getPropertyValue('--point'));
+  }else b.removeAttribute('aria-current')
+ });
+ function list(indices,grouped=false){
+  return '<ul class="lines">'+indices.map((id,i)=>{
+   const [label,words]=lines[id], date=grouped||label.startsWith('Week')?label:'Week 1';
+   const related=i>0&&(!grouped?week===1&&i%2===1:label===lines[indices[i-1]][0]);
+   return '<li'+(related?' class="related"':'')+'><span>'+date+'</span><q>'+words+'</q></li>';
+  }).join('')+'</ul>'
+ }
+ let html='<div class="label">'+person+'’s journal · Week '+(week+1)+'</div>',next='';
+ if(week===0&&!reviewed){
+  html+='<blockquote>“'+lines[journal.opening][1]+'”</blockquote><p class="hint">One line from '+person+'’s week. Tap Review to see it alongside the rest.</p>';
+  next='Review'
+ }else if(week===0){
+  html+='<h3>The same words, sorted.</h3>'+list(journal.sorted,true);
+  next='See week 2'
+ }else if(week===1){
+  html+='<h3>Something sounds familiar.</h3><p class="hint">Two new lines come back beside earlier ones.</p>'+list(journal.pairs.flat());
+  next='See week 3'
+ }else if(week===2){
+  html+='<h3>A voice starts to take shape.</h3>'+list(pattern.slice(0,-1))+
+   '<div class="ask"><p>'+journal.contrast+'</p><blockquote>“'+journal.question+'”</blockquote><p class="hint">'+person+' gives it a name.<em>'+journal.answer+'</em></p></div>';
+  next='See week 4'
+ }else{
+  html+='<h3>'+journal.title+'</h3><p class="hint">'+person+' adds this week’s line to “'+journal.title+'”. Now they’re all here, on one page.</p>'+list(pattern)+
+   '<div class="ask"><blockquote>What would be on your page?</blockquote></div>';
+  next='Follow '+(person==='Alex'?'Maya':'Alex')+' instead'
+ }
+ el('entry').innerHTML=html;
+ el('next').querySelector('span').textContent=next;
+}
+function choose(name){person=name;week=0;reviewed=false;render()}
+document.querySelectorAll('[data-person]').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.person)));
+document.querySelectorAll('[data-week]').forEach(b=>b.addEventListener('click',()=>{
+ week=+b.dataset.week;reviewed=false;render()
+}));
+el('next').addEventListener('click',()=>{
+ if(week===3){choose(person==='Alex'?'Maya':'Alex')}
+ else{
+  if(week===0&&!reviewed)reviewed=true;else week++;
+  render()
+ }
+ el('entry').focus({preventScroll:true});
+ el('journey').scrollIntoView({block:'start'})
+});
+render();
+</script>
+</body>
+</html>
