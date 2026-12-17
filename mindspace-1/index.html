@@ -44,6 +44,8 @@ a { color: inherit; }
 /* ---------- 1. The full head ---------- */
 .stage { position: relative; background: var(--night); }
 .motion .stage { height: 260vh; }
+.motion.auto .stage { height: auto; }
+.motion.auto .pin { position: relative; }
 .pin { position: relative; padding-bottom: 12vh; }
 .motion .pin {
   position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; padding: 0;
@@ -103,10 +105,11 @@ h1 {
 .shelf li { font: italic 400 0.98rem/1.45 var(--serif); color: var(--ink-d); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .shelf li.more { font: 500 0.9rem/1.6 var(--ui); font-style: normal; color: var(--mute-d); }
 .shelf { z-index: 2; }
-.shelf li.m2 { display: none; }
-.narrow .shelf li.third, .narrow .shelf li.m3 { display: none; }
-.narrow .shelf li.m2 { display: block; }
+.shelf li.m1 { display: none; }
+.narrow .shelf li.second, .narrow .shelf li.third, .narrow .shelf li.m3 { display: none; }
+.narrow .shelf li.m1 { display: block; }
 .narrow .shelf { padding: 0.55rem 0.8rem 0.45rem; }
+.noise.narrow ~ .caps .cap + .cap { display: none !important; }
 .does { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.4rem; }
 .does li { font-size: 1.2rem; line-height: 1.55; text-wrap: pretty; padding-left: 1.4rem; position: relative; }
 .does li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 8px; height: 8px; border-radius: 50%; background: var(--acc-d); }
@@ -355,6 +358,10 @@ h2 { margin: 0; font: 400 clamp(2rem, 7vw, 3rem)/1.1 var(--display); color: var(
   var root = document.documentElement;
   var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
   var motion = !mq.matches;
+  /* Touch screens: the sorting plays by itself and scrolling stays normal (no pinned scroll). */
+  var auto = window.matchMedia('(pointer: coarse)').matches;
+  if (auto) root.classList.add('auto');
+  var autoP = 0, autoStart = 0, AUTO_DELAY = 3000, AUTO_DUR = 12000;
 
   function clamp(v, a, b) { a = a === undefined ? 0 : a; b = b === undefined ? 1 : b; return v < a ? a : v > b ? b : v; }
   function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
@@ -408,9 +415,9 @@ h2 { margin: 0; font: 400 clamp(2rem, 7vw, 3rem)/1.1 var(--display); color: var(
       LINES.forEach(function (l) { if (l[1] === gi && lines.indexOf(l[0]) < 0) lines.push(l[0]); });
       var b = document.createElement('b'); b.textContent = name + '  ·  ' + lines.length; s.appendChild(b);
       var ul = document.createElement('ul');
-      lines.slice(0, 3).forEach(function (t, k) { var li = document.createElement('li'); li.textContent = t; if (k === 2) li.className = 'third'; ul.appendChild(li); });
+      lines.slice(0, 3).forEach(function (t, k) { var li = document.createElement('li'); li.textContent = t; if (k === 1) li.className = 'second'; if (k === 2) li.className = 'third'; ul.appendChild(li); });
       if (lines.length > 3) { var m3 = document.createElement('li'); m3.className = 'more m3'; m3.textContent = 'and ' + (lines.length - 3) + ' more'; ul.appendChild(m3); }
-      if (lines.length > 2) { var m2 = document.createElement('li'); m2.className = 'more m2'; m2.textContent = 'and ' + (lines.length - 2) + ' more'; ul.appendChild(m2); }
+      if (lines.length > 1) { var m1 = document.createElement('li'); m1.className = 'more m1'; m1.textContent = 'and ' + (lines.length - 1) + ' more'; ul.appendChild(m1); }
       s.appendChild(ul);
       noise.appendChild(s); shelves.push(s);
     });
@@ -465,6 +472,7 @@ h2 { margin: 0; font: 400 clamp(2rem, 7vw, 3rem)/1.1 var(--display); color: var(
 
   function progress() {
     if (!motion) return 1;
+    if (auto) return autoP;
     var r = stage.getBoundingClientRect();
     var total = stage.offsetHeight - window.innerHeight;
     return total > 0 ? clamp(-r.top / total) : 1;
@@ -480,18 +488,18 @@ h2 { margin: 0; font: 400 clamp(2rem, 7vw, 3rem)/1.1 var(--display); color: var(
       var x = it.x0 + (it.tx - it.x0) * lt;
       var y = y0 + (it.ty - y0) * lt;
       var s = 1 - 0.55 * lt;
-      var o = it.o0 * (1 - lt);
+      var o = it.o0 * (1 - lt) * (1 - lt);
       it.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) rotate(' + (it.r0 * (1 - lt)).toFixed(2) + 'deg) scale(' + s.toFixed(3) + ')';
       it.el.style.opacity = o.toFixed(3);
       it.el.style.visibility = o < 0.01 ? 'hidden' : 'visible';
     });
-    var so = motion ? clamp((g - 0.12) / 0.45) : 1;
+    var so = motion ? clamp((g - 0.35) / 0.4) : 1;
     shelves.forEach(function (s) { s.style.opacity = so; });
     if (motion) {
       var io = 1 - clamp((p - 0.05) / 0.17);
       intro.style.opacity = io.toFixed(3);
       intro.style.transform = 'translateY(' + (-p * 60).toFixed(1) + 'px)';
-      hint.style.opacity = (1 - clamp(p / 0.05)).toFixed(3);
+      hint.style.opacity = auto ? '0' : (1 - clamp(p / 0.05)).toFixed(3);
       var w = [
         clamp((p - 0.1) / 0.06) * (1 - clamp((p - 0.34) / 0.06)),
         clamp((p - 0.42) / 0.06) * (1 - clamp((p - 0.7) / 0.06)),
@@ -506,9 +514,23 @@ h2 { margin: 0; font: 400 clamp(2rem, 7vw, 3rem)/1.1 var(--display); color: var(
 
   var ticking = false;
   function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; render(); }); } }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', function () { layout(); render(); });
+  if (!auto) window.addEventListener('scroll', onScroll, { passive: true });
+  /* On phones the address bar changes the height while scrolling: only re-lay out when the width changes. */
+  var lastW = window.innerWidth;
+  window.addEventListener('resize', function () {
+    if (auto && window.innerWidth === lastW) return;
+    lastW = window.innerWidth; layout(); render();
+  });
   layout(); render();
+  if (auto) {
+    hint.firstChild.nodeValue = 'Scroll down ';
+    autoStart = performance.now();
+    (function play(now) {
+      autoP = motion ? clamp((now - autoStart - AUTO_DELAY) / AUTO_DUR) : 1;
+      render();
+      if (autoP < 1) requestAnimationFrame(play);
+    })(autoStart);
+  }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { layout(); render(); });
 
   /* ---------- reveal on arrival ---------- */
