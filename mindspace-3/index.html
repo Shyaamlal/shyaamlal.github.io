@@ -746,7 +746,8 @@ watch();
  if(motion)requestAnimationFrame(driftIn);
  // Wait a moment on the headline, then sort Maya's notes once.
  if(auto){
-  const begin=performance.now()+2500,AUTO_DUR=10000;
+  // Phones get more time to read each step.
+  const phone=innerWidth<760,begin=performance.now()+(phone?3000:2500),AUTO_DUR=phone?15000:10000;
   (function play(now){
    if(!autoRun)return;
    autoP=.92*clamp((now-begin)/AUTO_DUR);
