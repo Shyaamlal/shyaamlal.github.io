@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mindspace</title>
+<meta name="description" content="Mindspace. Your lines are saved only on this phone.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f0e17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mindspace">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../../manifest.json">
+<link rel="apple-touch-icon" href="../../icon-180.png">
+<link rel="icon" href="../../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* This direction is night only, on purpose: every light on the screen is a line the person wrote. */
+:root {
+  --bg: #0f0e17;
+  --sky: #15142200;
+  --band: #181728;
+  --ink: #ece7dc;
+  --mute: #aaa5ba;
+  --dim: #8f8aa3;
+  --rule: #ece7dc1f;
+  --acc: #9fd6cc;
+  --acc-ink: #0f0e17;
+  --acc-soft: #9fd6cc22;
+  --found: #f4c56e;
+  --danger: #f0a596;
+  --lab: 4.7rem;
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --display: "Instrument Serif", "Newsreader", Georgia, serif;
+  --ui: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+body {
+  margin: 0; color: var(--ink); background: var(--bg);
+  font: 400 1.0625rem/1.6 var(--ui);
+  min-height: 100dvh;
+}
+[hidden] { display: none !important; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; border-radius: 8px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.wrap {
+  width: min(100%, 36rem); margin-inline: auto;
+  padding: max(18px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(36px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+}
+header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; min-height: 52px; }
+.brand { font: 500 1rem var(--ui); letter-spacing: .02em; color: var(--mute); margin: 0; }
+.bigdate { font: 400 clamp(2.2rem, 10vw, 2.8rem)/1.05 var(--display); margin: 2px 0 0; }
+.bigdate span { display: block; font: 400 1.0625rem/1.5 var(--ui); color: var(--mute); margin-top: 4px; }
+.title { font: 400 clamp(2rem, 9vw, 2.6rem)/1.05 var(--display); margin: 0; }
+
+.quiet {
+  min-height: 44px; min-width: 44px; padding: .5rem 1.1rem; border-radius: 999px;
+  border: 1px solid #ece7dc55; background: transparent; font-weight: 500; font-size: 1rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem; flex: none;
+}
+.quiet:hover { border-color: var(--acc); }
+.quiet svg { width: 18px; height: 18px; flex: none; }
+
+/* ---- the sky: one star for each line, placed by the time it was written ---- */
+.sky { position: relative; display: block; }
+.star {
+  position: absolute; border-radius: 50%; translate: -50% -50%;
+  background: var(--c, #fff); box-shadow: 0 0 var(--g, 6px) var(--c, #fff);
+  transition: opacity .3s, scale .3s, background-color .3s;
+}
+.star.tw { animation: tw var(--d, 5s) ease-in-out infinite alternate; }
+@keyframes tw { from { opacity: 1; } to { opacity: .5; } }
+.star.new { animation: born 1.4s ease-out; }
+@keyframes born { 0% { scale: 0; box-shadow: 0 0 0 0 var(--acc); } 40% { scale: 2.4; box-shadow: 0 0 22px 6px var(--acc); } 100% { scale: 1; } }
+.star.lit { scale: 1.6; outline: 1.5px solid var(--acc); outline-offset: 3px; animation: none; opacity: 1; }
+.searching .star { opacity: .22; animation: none; }
+.searching .star.hit { opacity: 1; scale: 1.5; background: var(--found); box-shadow: 0 0 12px var(--found); }
+.now { position: absolute; top: 0; bottom: 0; width: 1px; background: linear-gradient(var(--acc), #9fd6cc00); opacity: .7; }
+
+/* ---- Today ---- */
+.todaysky {
+  margin-top: 18px; height: 5.5rem; border-radius: 20px; overflow: hidden;
+  background: radial-gradient(120% 140% at 50% 120%, #2a2850 0, #1b1a30 45%, #141322 100%);
+  border: 1px solid var(--rule);
+}
+.axis { display: flex; justify-content: space-between; color: var(--dim); font-size: .9375rem; margin: 6px 6px 0; }
+
+.write { margin-top: 26px; }
+.write label { display: block; font: 400 clamp(1.6rem, 6.6vw, 2rem)/1.15 var(--serif); margin-bottom: 6px; }
+.write textarea, .edit textarea {
+  display: block; width: 100%; resize: none; overflow: hidden;
+  background: transparent; border: 0; border-bottom: 1px solid #ece7dc55; border-radius: 0;
+  padding: 10px 0 14px; font: 400 1.25rem/1.5 var(--serif); caret-color: var(--acc);
+}
+.write textarea { min-height: 6.5rem; }
+.write textarea:focus, .edit textarea:focus { outline: none; border-bottom: 2px solid var(--acc); padding-bottom: 13px; }
+.hint { color: var(--mute); font-size: 1rem; margin: 10px 0 0; }
+.row { display: flex; align-items: center; gap: 14px; margin-top: 16px; flex-wrap: wrap; }
+.save {
+  min-height: 52px; padding: .75rem 2.1rem; border: 0; border-radius: 999px;
+  background: var(--acc); color: var(--acc-ink); font-weight: 600; font-size: 1.0625rem;
+}
+.save:disabled { background: #2b2a3d; color: var(--mute); cursor: default; }
+.gotit { color: var(--acc); font-weight: 600; opacity: 0; transition: opacity .25s; }
+.gotit.on { opacity: 1; }
+
+/* ---- lines ---- */
+.sub { font: 500 1rem var(--ui); color: var(--mute); margin: 40px 0 4px; }
+ol { list-style: none; margin: 0; padding: 0; }
+.item { border-top: 1px solid var(--rule); }
+.line {
+  display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: baseline;
+  width: 100%; text-align: left; background: none; border: 0; padding: 14px 2px; min-height: 52px;
+}
+.time { color: var(--mute); font-size: .9375rem; font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 3.2rem; }
+.words {
+  font: 400 1.1875rem/1.5 var(--serif); white-space: pre-wrap; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.item.open .words { -webkit-line-clamp: unset; display: block; }
+.tools { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 0 16px; }
+.del { color: var(--danger); }
+.edit { padding: 0 0 16px; }
+.edit textarea { min-height: 6rem; }
+.empty { color: var(--mute); margin: 8px 0 0; }
+mark { background: #f4c56e33; color: inherit; border-radius: 3px; box-shadow: 0 0 0 2px #f4c56e33; }
+
+/* ---- Review: the days, newest at the top ---- */
+.lead { color: var(--mute); margin: 10px 0 0; }
+.search { margin-top: 20px; }
+.search input {
+  width: 100%; min-height: 50px; padding: 10px 18px; border-radius: 999px;
+  border: 1px solid #ece7dc55; background: #1b1a2c; font-size: 1.0625rem;
+}
+.search input::placeholder { color: var(--mute); opacity: 1; }
+.search input:focus { outline: none; border-color: var(--acc); box-shadow: 0 0 0 3px var(--acc-soft); }
+.found { color: var(--found); margin: 12px 2px 0; min-height: 1.6em; }
+.all { margin-top: 6px; }
+
+.skyhead {
+  position: sticky; top: 0; z-index: 2; margin-top: 18px;
+  padding: max(8px, env(safe-area-inset-top)) 0 8px var(--lab);
+  background: linear-gradient(var(--bg) 70%, #0f0e1700);
+  display: flex; justify-content: space-between; color: var(--dim); font-size: .9375rem;
+}
+.month { font: italic 400 1.6rem/1.2 var(--display); color: var(--ink); margin: 22px 0 6px; }
+.month:first-child { margin-top: 4px; }
+.dayrow {
+  display: grid; grid-template-columns: var(--lab) 1fr; align-items: stretch;
+  width: 100%; min-height: 56px; padding: 0; border: 0; background: none; text-align: left;
+}
+.dlabel { align-self: center; font-size: 1rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.dayrow .sky { background: var(--band); border-bottom: 1px solid #0f0e17; }
+.day:first-of-type .sky, .month + .day .sky, .gap + .day .sky { border-radius: 14px 14px 0 0; }
+.day:has(+ .gap):not(.open) .sky, .day:last-child:not(.open) .sky { border-bottom-left-radius: 14px; border-bottom-right-radius: 14px; }
+.day.open .dayrow .sky { background: #23213d; }
+.day.open .dlabel { color: var(--acc); }
+div.dayrow .dlabel { color: var(--dim); }
+.gap { display: grid; grid-template-columns: var(--lab) 1fr; align-items: center; color: var(--dim); font-size: .9375rem; }
+.gap span:last-child { text-align: center; }
+.panel { padding: 6px 0 18px; }
+.panel h3 { font: 400 1.35rem/1.2 var(--display); margin: 10px 0 6px; }
+
+.own { margin-top: 52px; padding-top: 20px; border-top: 1px solid var(--rule); display: grid; gap: 14px; }
+.own p { margin: 0; color: var(--mute); }
+.own .row { margin: 0; }
+
+@media (prefers-reduced-motion: reduce) { *, .star { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<main class="wrap" id="today">
+  <header>
+    <div>
+      <h1 class="bigdate" id="date"></h1>
+    </div>
+    <button class="quiet" type="button" id="toReview">Review</button>
+  </header>
+
+  <div class="todaysky sky" id="todaySky" role="img" aria-label=""></div>
+  <div class="axis" aria-hidden="true"><span>morning</span><span>noon</span><span>night</span></div>
+
+  <form class="write" id="form">
+    <label for="text">What's on your mind?</label>
+    <textarea id="text" rows="3" autocomplete="off" spellcheck="true"></textarea>
+    <p class="hint">Type, or tap the microphone on your keyboard to talk.</p>
+    <div class="row">
+      <button class="save" type="submit" id="save" disabled>Save</button>
+      <span class="gotit" id="gotit" role="status" aria-live="polite"></span>
+    </div>
+  </form>
+
+  <section aria-labelledby="todayH">
+    <h2 class="sub" id="todayH">Today's lines</h2>
+    <ol id="todayList"></ol>
+    <p class="empty" id="todayEmpty">Nothing yet today. Each line you save shows as a star above, at the time you wrote it.</p>
+  </section>
+</main>
+
+<main class="wrap" id="review" hidden>
+  <header>
+    <h1 class="title">Review</h1>
+    <button class="quiet" type="button" id="toToday">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Today
+    </button>
+  </header>
+  <p class="lead" id="reviewLead"></p>
+  <div class="search">
+    <label class="vh" for="find">Find a word</label>
+    <input id="find" type="search" placeholder="Find a word" autocomplete="off" autocapitalize="off">
+  </div>
+  <p class="found" id="found" role="status" aria-live="polite"></p>
+  <button class="quiet all" type="button" id="all" hidden>Open every day</button>
+
+  <div id="skyWrap" hidden>
+    <div class="skyhead" aria-hidden="true"><span>morning</span><span>noon</span><span>night</span></div>
+    <div id="days"></div>
+  </div>
+  <p class="empty" id="reviewEmpty" hidden>Nothing here yet. Whatever you save on Today shows up here.</p>
+
+  <section class="own" aria-label="Your lines">
+    <p>Your lines are saved only on this phone. Nothing is sent anywhere.</p>
+    <div class="row">
+      <button class="quiet" type="button" id="download">Download all as text</button>
+      <button class="quiet del" type="button" id="wipe">Delete everything</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const KEY = 'mindspace.lines.v1', DRAFT = 'mindspace.draft.v1';
+  const $ = id => document.getElementById(id);
+  const locale = navigator.language || 'en-GB';
+
+  // ---- storage: only this phone (same as version zero) ----
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; }
+  }
+  function store(lines) { localStorage.setItem(KEY, JSON.stringify(lines)); }
+  let lines = load();
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+  // ---- dates ----
+  const dayKey = d => { const x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+  const keyDate = k => { const [Y, M, D] = k.split('-').map(Number); return new Date(Y, M - 1, D); };
+  const fmtTime = d => new Date(d).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+  const fmtDay = d => new Date(d).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+  const thisYear = () => new Date().getFullYear();
+  function dayName(key) {
+    const today = dayKey(Date.now()), y = new Date(); y.setDate(y.getDate() - 1);
+    const d = keyDate(key);
+    const full = d.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: d.getFullYear() === thisYear() ? undefined : 'numeric' });
+    if (key === today) return 'Today, ' + full;
+    if (key === dayKey(y)) return 'Yesterday, ' + full;
+    return full;
+  }
+  const shortDay = key => key === dayKey(Date.now()) ? 'Today' : keyDate(key).toLocaleDateString(locale, { weekday: 'short', day: 'numeric' });
+  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+
+  // ---- stars: one for each line. Across = the time of day. Size = how long the line is. ----
+  const TINTS = ['#fff6e0', '#e2f4ef', '#ece7dc', '#d5e2ff', '#ffffff'];
+  function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function star(l, q) {
+    const h = hash(String(l.id)), t = new Date(l.at);
+    const x = (t.getHours() * 60 + t.getMinutes()) / 1440;
+    const size = Math.min(11, 3.5 + Math.sqrt(l.text.length) / 2.3);
+    const s = document.createElement('span'); s.className = 'star'; s.dataset.id = l.id;
+    s.style.cssText = 'left:' + (3 + x * 94).toFixed(2) + '%;top:' + (20 + (h % 61)) + '%;width:' + size.toFixed(1) + 'px;height:' + size.toFixed(1) + 'px;--c:' + TINTS[h % TINTS.length] + ';--g:' + Math.round(size * 1.1) + 'px;--d:' + (3 + (h >> 4) % 5) + 's';
+    if (h % 3 === 0) s.classList.add('tw');
+    if (q && l.text.toLowerCase().includes(q)) s.classList.add('hit');
+    return s;
+  }
+  function nowMark() {
+    const n = new Date(), m = document.createElement('span'); m.className = 'now';
+    m.style.left = (3 + (n.getHours() * 60 + n.getMinutes()) / 1440 * 94).toFixed(2) + '%';
+    return m;
+  }
+  function light(id, on) { document.querySelectorAll('.star').forEach(s => { if (s.dataset.id === id) s.classList.toggle('lit', on); }); }
+
+  // ---- writing ----
+  const text = $('text'), save = $('save'), gotit = $('gotit');
+  function grow(t, min) { t.style.height = 'auto'; t.style.height = Math.max(t.scrollHeight + 2, min) + 'px'; }
+  text.value = localStorage.getItem(DRAFT) || '';
+  function onInput() {
+    save.disabled = !text.value.trim();
+    localStorage.setItem(DRAFT, text.value);   // never lose a half-written line
+    grow(text, 104);
+  }
+  text.addEventListener('input', onInput);
+  text.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $('form').requestSubmit(); } });
+  let gotTimer;
+  $('form').addEventListener('submit', e => {
+    e.preventDefault();
+    const words = text.value.trim();
+    if (!words) return;
+    const l = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text: words, at: new Date().toISOString() };
+    lines.push(l);
+    store(lines);
+    text.value = ''; localStorage.removeItem(DRAFT); onInput();
+    gotit.textContent = 'Got it'; gotit.classList.add('on');
+    clearTimeout(gotTimer); gotTimer = setTimeout(() => gotit.classList.remove('on'), 2200);
+    renderToday(l.id);
+  });
+
+  // ---- one line, folded; tap to open ----
+  function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function highlight(s, q) {
+    const safe = escapeHtml(s);
+    if (!q) return safe;
+    const re = new RegExp('(' + escapeHtml(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+    return safe.replace(re, '<mark>$1</mark>');
+  }
+  function lineEl(l, q, rerender) {
+    const li = document.createElement('li'); li.className = 'item';
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'line'; btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = '<span class="time">' + fmtTime(l.at) + '</span><span class="words">' + highlight(l.text, q) + '</span>';
+    const tools = document.createElement('div'); tools.className = 'tools'; tools.hidden = true;
+    const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'quiet'; edit.textContent = 'Change';
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'quiet del'; del.textContent = 'Delete';
+    tools.append(edit, del);
+    btn.addEventListener('click', () => {
+      const open = !li.classList.contains('open');
+      li.classList.toggle('open', open); tools.hidden = !open; btn.setAttribute('aria-expanded', String(open));
+      light(l.id, open);   // show which star this line is
+    });
+    del.addEventListener('click', () => {
+      if (!confirm('Delete this line? It can\'t be brought back.')) return;
+      lines = lines.filter(x => x.id !== l.id); store(lines); rerender();
+    });
+    edit.addEventListener('click', () => {
+      const box = document.createElement('div'); box.className = 'edit';
+      const ta = document.createElement('textarea'); ta.value = l.text; ta.setAttribute('aria-label', 'Change this line');
+      const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'save'; ok.textContent = 'Save change';
+      const no = document.createElement('button'); no.type = 'button'; no.className = 'quiet'; no.textContent = 'Cancel';
+      const r = document.createElement('div'); r.className = 'row'; r.append(ok, no);
+      box.append(ta, r);
+      tools.replaceWith(box); grow(ta, 96); ta.focus();
+      ta.addEventListener('input', () => grow(ta, 96));
+      no.addEventListener('click', rerender);
+      ok.addEventListener('click', () => {
+        const v = ta.value.trim(); if (!v) return;
+        const x = lines.find(x => x.id === l.id); if (x) { x.text = v; x.changed = new Date().toISOString(); }
+        store(lines); rerender();
+      });
+    });
+    li.append(btn, tools);
+    return li;
+  }
+
+  // ---- Today ----
+  function renderToday(newId) {
+    const nowD = new Date();
+    $('date').innerHTML = escapeHtml(nowD.toLocaleDateString(locale, { weekday: 'long' })) + '<span>' + escapeHtml(nowD.toLocaleDateString(locale, { day: 'numeric', month: 'long' })) + '</span>';
+    const key = dayKey(Date.now());
+    const todays = lines.filter(l => dayKey(l.at) === key);
+    const sky = $('todaySky');
+    sky.replaceChildren(nowMark(), ...todays.map(l => { const s = star(l, ''); if (l.id === newId) s.classList.add('new'); return s; }));
+    sky.setAttribute('aria-label', todays.length ? 'Today so far: ' + plural(todays.length, 'line', 'lines') + ', shown as stars by the time you wrote them.' : 'Today so far: no lines yet.');
+    $('todayList').replaceChildren(...todays.slice().reverse().map(l => lineEl(l, '', () => renderToday())));
+    $('todayEmpty').hidden = todays.length > 0;
+  }
+
+  // ---- Review: every day from today back to the first line ----
+  const openDays = new Set();      // days the person opened
+  const closedInSearch = new Set(); // days with the word that the person closed again
+  let lastQ = '';
+  function rerenderReview() {
+    const y = scrollY, k = document.activeElement && document.activeElement.closest ? document.activeElement.closest('.day') : null;
+    const key = k && k.dataset.key;
+    renderReview();
+    scrollTo(0, y);
+    if (key) { const b = document.querySelector('.day[data-key="' + key + '"] .dayrow'); if (b && b.focus) b.focus({ preventScroll: true }); }
+  }
+  function dayBlock(k, ls, q) {
+    const has = l => l.text.toLowerCase().includes(q);
+    const shown = (q ? ls.filter(has) : ls).slice().reverse();
+    const sec = document.createElement('section'); sec.className = 'day'; sec.dataset.key = k;
+    const canOpen = shown.length > 0;
+    const row = document.createElement(canOpen ? 'button' : 'div'); row.className = 'dayrow';
+    const said = ls.length ? ', ' + plural(ls.length, 'line', 'lines') + (q ? ', ' + shown.length + ' with this word' : '') : ', no lines';
+    row.innerHTML = '<span class="dlabel">' + escapeHtml(shortDay(k)) + '<span class="vh">' + said + '</span></span><span class="sky" aria-hidden="true"></span>';
+    const sky = row.lastChild;
+    if (k === dayKey(Date.now())) sky.append(nowMark());
+    ls.forEach(l => sky.append(star(l, q)));
+    sec.append(row);
+    if (!canOpen) return sec;
+    row.type = 'button';
+    const panel = document.createElement('div'); panel.className = 'panel';
+    const isOpen = () => q ? !closedInSearch.has(k) : openDays.has(k);
+    function paint() {
+      const open = isOpen();
+      sec.classList.toggle('open', open); row.setAttribute('aria-expanded', String(open)); panel.hidden = !open;
+      if (open && !panel.firstChild) {
+        const h = document.createElement('h3'); h.textContent = dayName(k);
+        const ol = document.createElement('ol'); shown.forEach(l => ol.append(lineEl(l, q, rerenderReview)));
+        panel.append(h, ol);
+      }
+    }
+    row.addEventListener('click', () => {
+      const set = q ? closedInSearch : openDays, was = isOpen();
+      if (q) { was ? set.add(k) : set.delete(k); } else { was ? set.delete(k) : set.add(k); }
+      paint(); syncAll();
+    });
+    paint();
+    sec.append(panel);
+    return sec;
+  }
+  function syncAll() {
+    const keys = new Set(lines.map(l => dayKey(l.at)));
+    [...openDays].forEach(k => { if (!keys.has(k)) openDays.delete(k); });
+    $('all').textContent = keys.size && openDays.size >= keys.size ? 'Close every day' : 'Open every day';
+  }
+  function renderReview() {
+    const q = $('find').value.trim().toLowerCase();
+    if (q !== lastQ) { closedInSearch.clear(); lastQ = q; }
+    const byDay = new Map();
+    lines.forEach(l => { const k = dayKey(l.at); if (!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(l); });
+    byDay.forEach(ls => ls.sort((a, b) => new Date(a.at) - new Date(b.at)));
+    const days = $('days'); days.replaceChildren(); days.classList.toggle('searching', !!q);
+    const n = lines.length, d = byDay.size;
+
+    if (n) {
+      const today = dayKey(Date.now());
+      const first = [...byDay.keys()].sort()[0];
+      let cur = keyDate(today > first ? today : first), month = '', quiet = 0;
+      const stop = keyDate(first);
+      const flush = () => {
+        if (!quiet) return;
+        const g = document.createElement('div'); g.className = 'gap';
+        g.style.minHeight = (30 + Math.min(quiet, 21) * 5) + 'px';
+        g.innerHTML = '<span></span><span>' + (quiet === 1 ? 'a quiet day' : quiet + ' quiet days') + '</span>';
+        days.append(g); quiet = 0;
+      };
+      while (cur >= stop) {
+        const k = dayKey(cur), ls = byDay.get(k);
+        if (ls || k === today) {
+          flush();
+          const m = cur.toLocaleDateString(locale, { month: 'long', year: cur.getFullYear() === thisYear() ? undefined : 'numeric' });
+          if (m !== month) { const h = document.createElement('h2'); h.className = 'month'; h.textContent = m; days.append(h); month = m; }
+          days.append(dayBlock(k, ls || [], q));
+        } else quiet++;
+        cur.setDate(cur.getDate() - 1);
+      }
+    }
+
+    $('skyWrap').hidden = !n; $('reviewEmpty').hidden = !!n;
+    $('reviewLead').textContent = n ? plural(n, 'line', 'lines') + ' over ' + plural(d, 'day', 'days') + ', newest at the top. Each star is one line: across is the time of day, and a longer line is a bigger star. Tap a day to read it.' : '';
+    $('all').hidden = !n || !!q;
+    syncAll();
+    const found = $('found');
+    if (q && n) {
+      const hits = lines.filter(l => l.text.toLowerCase().includes(q));
+      const hd = new Set(hits.map(l => dayKey(l.at))).size;
+      found.textContent = hits.length ? '"' + $('find').value.trim() + '" is in ' + plural(hits.length, 'line', 'lines') + ', on ' + plural(hd, 'day', 'days') + '. Those are the yellow stars.' : 'No line has "' + $('find').value.trim() + '" in it.';
+    } else found.textContent = '';
+    found.hidden = !found.textContent;
+  }
+  $('find').addEventListener('input', renderReview);
+  $('all').addEventListener('click', () => {
+    const keys = new Set(lines.map(l => dayKey(l.at)));
+    if (openDays.size >= keys.size) openDays.clear(); else keys.forEach(k => openDays.add(k));
+    rerenderReview();
+  });
+
+  // ---- two screens ----
+  function show(name, push = true) {
+    $('today').hidden = name === 'review';
+    $('review').hidden = name !== 'review';
+    if (name === 'review') renderReview(); else renderToday();
+    if (push) history.pushState({ s: name }, '', name === 'review' ? '#review' : '#');
+    window.scrollTo(0, 0);
+  }
+  $('toReview').addEventListener('click', () => show('review'));
+  $('toToday').addEventListener('click', () => show('today'));
+  addEventListener('popstate', () => show(location.hash === '#review' ? 'review' : 'today', false));
+
+  // ---- your lines are yours ----
+  $('download').addEventListener('click', () => {
+    let out = 'Mindspace, downloaded ' + new Date().toLocaleString(locale) + '\n';
+    let last = '';
+    lines.forEach(l => {
+      const k = dayKey(l.at);
+      if (k !== last) { out += '\n' + fmtDay(l.at) + '\n\n'; last = k; }
+      out += fmtTime(l.at) + '  ' + l.text.replace(/\n/g, '\n       ') + '\n';
+    });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([out], { type: 'text/plain;charset=utf-8' }));
+    a.download = 'mindspace-' + dayKey(Date.now()) + '.txt';
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  });
+  $('wipe').addEventListener('click', () => {
+    if (!lines.length) return;
+    if (!confirm('Delete all ' + lines.length + ' lines from this phone? They can\'t be brought back. You can download them first.')) return;
+    lines = []; store(lines); openDays.clear(); renderReview();
+  });
+
+  // Coming back to the app (or on a new day) shows what's saved now. Don't redraw over a line being changed.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || document.querySelector('.edit')) return;
+    lines = load(); location.hash === '#review' ? rerenderReview() : renderToday();
+  });
+
+  onInput();
+  show(location.hash === '#review' ? 'review' : 'today', false);
+})();
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 // Lets Mindspace open with no signal (on a walk, on a train).
 // Network first, so a new version shows as soon as there is a connection; the saved copy when there isn't.
-const CACHE = 'mindspace-v0-1';
+const CACHE = 'mindspace-v0-2';
 const FILES = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

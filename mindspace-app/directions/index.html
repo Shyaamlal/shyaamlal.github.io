@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mindspace · Four directions</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;600&display=swap">
+<style>
+:root { --bg:#faf8f3; --ink:#2a2722; --mute:#5f594f; --rule:#2a272224; --acc:#2c6a64; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --bg:#16151b; --ink:#ece7dc; --mute:#b4afbf; --rule:#ece7dc26; --acc:#9fd6cc; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:400 1.0625rem/1.6 "Inter", system-ui, sans-serif; }
+main { width:min(100%,34rem); margin-inline:auto; padding: max(28px, env(safe-area-inset-top)) 22px 48px; }
+h1 { font:400 2.5rem/1.05 "Instrument Serif", Georgia, serif; margin:0 0 10px; }
+p { margin:0 0 14px; color:var(--mute); }
+ul { list-style:none; margin:26px 0; padding:0; border-top:1px solid var(--rule); }
+li { border-bottom:1px solid var(--rule); }
+a { display:block; padding:16px 2px; color:var(--ink); text-decoration:none; min-height:44px; }
+a b { display:block; color:var(--acc); font-weight:600; }
+a:focus-visible, button:focus-visible { outline:3px solid var(--acc); outline-offset:3px; border-radius:6px; }
+button { font:inherit; font-weight:600; min-height:44px; padding:.55rem 1.1rem; border-radius:999px; border:1px solid var(--rule); background:none; color:var(--ink); cursor:pointer; }
+#note { margin-top:10px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Four ways Mindspace could look</h1>
+  <p>Each one works. They all use the same lines, so anything you put down in one shows up in the others on this phone.</p>
+  <ul>
+    <li><a href="a/"><b>A · A day's page</b>Simple. The day set like a journal page, your lines down it, writing at the bottom.</a></li>
+    <li><a href="b/"><b>B · Notes to yourself</b>Simple. Like texting yourself: your lines build up above the bar where you write.</a></li>
+    <li><a href="c/"><b>C · The table</b>Wild. You write on a pad, tap "Put it down", and the sheet lands on a table with the others. Review gathers each day into a tray.</a></li>
+    <li><a href="d/"><b>D · Sky of days</b>Wild. Each line is a star, placed at the time of day you wrote it. Review is your weeks as a night sky.</a></li>
+  </ul>
+  <p>Opened in Safari, this is an empty journal. To see the four with some lines in them, add a few made-up ones:</p>
+  <button type="button" id="seed">Add example lines</button>
+  <p id="note" role="status" aria-live="polite"></p>
+</main>
+<script>
+document.getElementById('seed').addEventListener('click', () => {
+  const KEY = 'mindspace.lines.v1', note = document.getElementById('note');
+  let lines = []; try { lines = JSON.parse(localStorage.getItem(KEY)) || []; } catch {}
+  if (lines.length) { note.textContent = 'There are already ' + lines.length + ' lines here, so nothing was added.'; return; }
+  const at = (d, h, m) => { const x = new Date(); x.setDate(x.getDate() - d); x.setHours(h, m, 0, 0); return x.toISOString(); };
+  const ex = [
+    [3, 22, 10, 'can\'t sleep. keep going over the meeting.'],
+    [2, 7, 50, 'checked email before I was even out of bed.'],
+    [2, 17, 20, 'covering Jonas\'s shift. again. said yes before he finished asking.'],
+    [1, 21, 40, 'why does rest feel like something I have to earn?'],
+    [0, 8, 15, 'dentist thursday 9:30'],
+    [0, 12, 5, 'long walk by the lake. no phone. I kept rehearsing the conversation with my brother, what I would say, what he would say back. then a heron, and for a minute nothing.'],
+  ].map(([d, h, m, t], i) => ({ id: 'ex' + i, text: t, at: at(d, h, m) }));
+  localStorage.setItem(KEY, JSON.stringify(ex));
+  note.textContent = 'Added 6 example lines over 4 days.';
+});
+</script>
+</body>
+</html>

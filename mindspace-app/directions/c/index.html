@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mindspace</title>
+<meta name="description" content="Mindspace. Your lines are saved only on this phone.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#c9b08c" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17151a" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mindspace">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="../../manifest.json">
+<link rel="apple-touch-icon" href="../../icon-180.png">
+<link rel="icon" href="../../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* The whole screen is a table seen from above. Everything you can read or tap on it is paper. */
+:root {
+  --table: #c9b08c;
+  --table-deep: #00000014;      /* the tray a day's slips are kept in */
+  --tray-edge: inset 0 2px 5px #0000002e, inset 0 0 0 1px #0000000f, 0 1px 0 #ffffff40;
+  --on-table: #2a2419;
+  --on-table-mute: #40382a;
+  --grain-opacity: .4;
+  --paper: #fcf8ee;
+  --paper-2: #f1ebdc;
+  --paper-3: #e6dfcd;
+  --ink: #27231d;
+  --ink-mute: #5b5346;
+  --stamp: #8a3a2b;
+  --rule: #27231d2b;
+  --acc: #24605a;
+  --acc-ink: #ffffff;
+  --focus: #1d4f4a;
+  --marker: #ffe177;
+  --rest: 0 1px 1px #0000003d, 0 3px 7px #0000001f;
+  --lifted: 0 2px 3px #00000033, 0 18px 34px #00000052;
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --ui: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --table: #17151a;
+    --table-deep: #0000005c;
+    --tray-edge: inset 0 2px 6px #000000b0, inset 0 0 0 1px #00000066, 0 1px 0 #ffffff12;
+    --on-table: #ece7dc;
+    --on-table-mute: #c3bcae;
+    --grain-opacity: .9;
+    --paper: #ded6c4;           /* paper under a lamp, not a white screen */
+    --paper-2: #cfc7b4;
+    --paper-3: #beb6a3;
+    --ink-mute: #4d463b;
+    --stamp: #7a3024;
+    --acc: #9fd6cc;
+    --acc-ink: #14201e;
+    --focus: #9fd6cc;
+    --marker: #f6d04f;
+    --rest: 0 1px 1px #000000a0, 0 4px 10px #00000080;
+    --lifted: 0 2px 3px #00000099, 0 20px 40px #000000d0;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--table); }
+body {
+  margin: 0; color: var(--on-table); background: var(--table);
+  font: 400 1.0625rem/1.6 var(--ui);
+  min-height: 100dvh; position: relative; overflow-x: clip;
+}
+/* wood grain, drawn once as a tile */
+body::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .28' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 .62'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 600px 600px;
+}
+@media (prefers-color-scheme: dark) {
+  /* one lamp, over the place where you write */
+  body::after {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 46rem; pointer-events: none;
+    background: radial-gradient(ellipse 85% 60% at 50% 20%, #ffcf8a24, #ffcf8a0d 55%, transparent 80%);
+  }
+}
+[hidden] { display: none !important; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.wrap {
+  position: relative; z-index: 1;
+  width: min(100%, 34rem); margin-inline: auto;
+  padding: max(14px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(36px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+}
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; }
+.brand { font: 600 1rem var(--ui); letter-spacing: .01em; margin: 0; color: var(--on-table-mute); }
+.date { font: 400 1.5rem/1.2 var(--serif); margin: 2px 0 0; }
+h1.big { font: 400 1.75rem/1.2 var(--serif); margin: 0; }
+
+/* small things on the table you can tap are paper tags */
+.tag {
+  min-height: 44px; min-width: 44px; padding: .5rem 1.05rem; border: 0; border-radius: 3px;
+  background: var(--paper); color: var(--ink); font-weight: 600; font-size: 1rem;
+  box-shadow: var(--rest);
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  transition: transform .12s, box-shadow .12s;
+}
+.tag:active { transform: translateY(1px); box-shadow: 0 1px 1px #00000040; }
+.tag svg { width: 18px; height: 18px; flex: none; }
+.tag.del { color: var(--stamp); }
+.onpaper {
+  min-height: 44px; padding: .45rem 1rem; border-radius: 3px; border: 1.5px solid var(--ink);
+  background: transparent; color: var(--ink); font-weight: 600; font-size: 1rem;
+}
+.onpaper.del { color: var(--stamp); border-color: var(--stamp); }
+
+/* The pad: where you write. The top sheet is the one that leaves. */
+.write { margin-top: 18px; }
+.pad {
+  position: relative; background: var(--paper); color: var(--ink); border-radius: 3px;
+  padding: 18px 18px 12px;
+  box-shadow: 0 3px 0 -1px var(--paper-2), 0 4px 0 -1px #0000002b, 0 7px 0 -3px var(--paper-3), 0 8px 0 -3px #0000002b, 0 12px 22px #00000038;
+}
+.pad::before { /* the glued edge of the pad */
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 7px; border-radius: 3px 3px 0 0; background: var(--acc);
+}
+.pad label { display: block; font: italic 400 1.375rem/1.25 var(--serif); color: var(--ink-mute); margin: 6px 0 6px; }
+.pad textarea {
+  display: block; width: 100%; min-height: 7.5rem; resize: none; overflow: hidden;
+  padding: 0; border: 0; background: transparent; color: var(--ink);
+  font: 400 1.25rem/1.5 var(--serif); caret-color: var(--stamp);
+}
+.pad textarea:focus { outline: none; }
+.pad:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }
+.hint { color: var(--on-table-mute); font-size: 1rem; margin: 18px 2px 0; }
+.row { display: flex; align-items: center; gap: 14px; margin-top: 14px; flex-wrap: wrap; }
+.save {
+  min-height: 54px; padding: .75rem 1.9rem; border: 0; border-radius: 3px;
+  background: var(--acc); color: var(--acc-ink); font-weight: 600; font-size: 1.0625rem;
+  box-shadow: var(--rest); transition: transform .12s;
+}
+.save:active { transform: translateY(1px); }
+.save:disabled { background: transparent; color: var(--on-table-mute); box-shadow: inset 0 0 0 1.5px var(--on-table-mute); cursor: default; }
+.pad .save, .slip .save { min-height: 44px; padding: .45rem 1.1rem; box-shadow: none; }
+@media (prefers-color-scheme: dark) { .pad .save, .slip .save { background: #24605a; color: #fff; } }
+.gotit { font-weight: 600; opacity: 0; transition: opacity .25s; }
+.gotit.on { opacity: 1; }
+
+/* Slips: every saved line is a slip of paper lying on the table */
+h2 { font: 600 1rem var(--ui); margin: 34px 2px 12px; color: var(--on-table); }
+h2 .n { font-weight: 400; color: var(--on-table-mute); }
+ol { list-style: none; margin: 0; padding: 0; }
+.slip {
+  position: relative; background: var(--paper); color: var(--ink); border-radius: 2px;
+  box-shadow: var(--rest); margin-bottom: 14px;
+  transition: rotate .25s, margin .25s, width .25s, box-shadow .25s;
+}
+/* today's slips lie where they landed */
+.loose .slip { width: 93%; margin-left: var(--x, 0%); rotate: var(--r, 0deg); }
+.loose .slip.open { rotate: 0deg; width: 100%; margin-left: 0; box-shadow: var(--lifted); z-index: 2; }
+.line {
+  display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 2px;
+  padding: 12px 16px 14px; min-height: 56px; color: inherit;
+}
+.time { display: block; color: var(--stamp); font: 600 .9375rem/1.4 var(--ui); font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.words {
+  font: 400 1.1875rem/1.5 var(--serif); white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 2px;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.slip.open .words { -webkit-line-clamp: unset; display: block; }
+/* a long slip is folded under; the flap says so */
+.flap { display: none; }
+.slip.long:not(.open) .line { padding-bottom: 0; }
+.slip.long:not(.open) .flap {
+  display: block; margin: 12px -16px 0; padding: 7px 16px 8px; border-radius: 0 0 2px 2px;
+  background: linear-gradient(var(--paper-3), var(--paper-2) 5px); box-shadow: 0 -1px 0 #00000026;
+  color: var(--ink-mute); font: 600 .9375rem/1.4 var(--ui);
+}
+.tools { display: flex; flex-wrap: wrap; gap: 10px; padding: 2px 16px 16px; }
+.edit { padding: 0 16px 16px; }
+.edit textarea {
+  display: block; width: 100%; min-height: 6.5rem; resize: vertical; margin-bottom: 12px; padding: 10px 12px;
+  border: 1.5px solid var(--ink); border-radius: 3px; background: #ffffff59; color: var(--ink);
+  font: 400 1.1875rem/1.5 var(--serif);
+}
+.edit .row { margin: 0; gap: 10px; }
+.empty { color: var(--on-table-mute); margin: 6px 2px 0; }
+mark { background: var(--marker); color: inherit; border-radius: 2px; padding: 0 1px; }
+
+/* Review: older days have been gathered up and are kept in trays */
+.lead { color: var(--on-table-mute); margin: 6px 2px 0; }
+.search { margin-top: 20px; }
+.search input {
+  width: 100%; min-height: 50px; padding: 10px 16px; border-radius: 3px; border: 0;
+  background: var(--paper); color: var(--ink); font-size: 1.0625rem; box-shadow: var(--rest);
+  -webkit-appearance: none; appearance: none;
+}
+.search input::placeholder { color: var(--ink-mute); opacity: 1; }
+.day h2 { margin: 30px 2px 10px; }
+.tray { background: var(--table-deep); border-radius: 8px; padding: 12px 12px 1px; box-shadow: var(--tray-edge); }
+.tray .slip { margin-bottom: 11px; }
+.tray .slip.open { box-shadow: var(--lifted); z-index: 2; }
+.own { margin-top: 52px; display: grid; gap: 14px; }
+.own p { margin: 0 2px; color: var(--on-table); }
+.own .row { margin: 0; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<main class="wrap" id="today">
+  <header>
+    <div>
+      <h1 class="brand">Mindspace</h1>
+      <p class="date" id="date"></p>
+    </div>
+    <button class="tag" type="button" id="toReview">Review</button>
+  </header>
+
+  <form class="write" id="form">
+    <div class="pad" id="pad">
+      <label for="text">What's on your mind?</label>
+      <textarea id="text" rows="4" autocomplete="off" spellcheck="true"></textarea>
+    </div>
+    <p class="hint" id="hint">Type, or tap the microphone on your keyboard to talk.</p>
+    <div class="row">
+      <button class="save" type="submit" id="save" disabled>Put it down</button>
+      <span class="gotit" id="gotit" role="status" aria-live="polite"></span>
+    </div>
+  </form>
+
+  <section aria-labelledby="todayH">
+    <h2 id="todayH">Today</h2>
+    <ol id="todayList" class="loose"></ol>
+    <p class="empty" id="todayEmpty">Nothing yet today.</p>
+  </section>
+</main>
+
+<main class="wrap" id="review" hidden>
+  <header>
+    <h1 class="big">Review</h1>
+    <button class="tag" type="button" id="toToday">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Today
+    </button>
+  </header>
+  <p class="lead" id="reviewLead"></p>
+  <div class="search">
+    <label class="vh" for="find">Find a word</label>
+    <input id="find" type="search" placeholder="Find a word" autocomplete="off">
+  </div>
+  <div id="days"></div>
+  <p class="empty" id="reviewEmpty" hidden></p>
+
+  <section class="own" aria-label="Your lines">
+    <p>Your lines are saved only on this phone. Nothing is sent anywhere.</p>
+    <div class="row">
+      <button class="tag" type="button" id="download">Download all as text</button>
+      <button class="tag del" type="button" id="wipe">Delete everything</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const KEY = 'mindspace.lines.v1', DRAFT = 'mindspace.draft.v1';
+  const $ = id => document.getElementById(id);
+  const locale = navigator.language || 'en-GB';
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // ---- storage: only this phone (same as version zero) ----
+  function load() {
+    try { const v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? v : []; } catch { return []; }
+  }
+  function store(lines) { localStorage.setItem(KEY, JSON.stringify(lines)); }
+  let lines = load();
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+  // ---- dates ----
+  const dayKey = d => { const x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+  const fmtTime = d => new Date(d).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+  const fmtDay = d => new Date(d).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+  function dayName(key) {
+    const today = dayKey(Date.now()), y = new Date(); y.setDate(y.getDate() - 1);
+    if (key === today) return 'Today';
+    if (key === dayKey(y)) return 'Yesterday';
+    const [Y, M, D] = key.split('-').map(Number);
+    const d = new Date(Y, M - 1, D);
+    return d.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+  }
+
+  // ---- writing ----
+  const text = $('text'), save = $('save'), gotit = $('gotit'), pad = $('pad');
+  function grow() { text.style.height = 'auto'; text.style.height = Math.max(text.scrollHeight, 120) + 'px'; }
+  text.value = localStorage.getItem(DRAFT) || '';
+  function onInput() {
+    save.disabled = !text.value.trim();
+    localStorage.setItem(DRAFT, text.value);   // never lose a half-written line
+    grow();
+  }
+  text.addEventListener('input', onInput);
+  text.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $('form').requestSubmit(); } });
+  let gotTimer;
+  $('form').addEventListener('submit', e => {
+    e.preventDefault();
+    const words = text.value.trim();
+    if (!words) return;
+    const from = pad.getBoundingClientRect();
+    const before = new Map([...$('todayList').children].map(li => [li.dataset.id, li.getBoundingClientRect().top]));
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    lines.push({ id, text: words, at: new Date().toISOString() });
+    store(lines);
+    text.value = ''; localStorage.removeItem(DRAFT); onInput();
+    text.blur();                                // the keyboard goes away so you can see where the line went
+    gotit.textContent = 'Got it'; gotit.classList.add('on');
+    clearTimeout(gotTimer); gotTimer = setTimeout(() => gotit.classList.remove('on'), 2400);
+    renderToday();
+    putDown(id, from, before);
+  });
+
+  // The line leaves the pad and comes to rest on the table.
+  function putDown(id, from, before) {
+    if (still.matches || !Element.prototype.animate) return;
+    const rest = getComputedStyle(document.documentElement).getPropertyValue('--rest');
+    const lifted = getComputedStyle(document.documentElement).getPropertyValue('--lifted');
+    [...$('todayList').children].forEach(li => {
+      const r = li.getBoundingClientRect();
+      if (li.dataset.id === id) {
+        li.style.zIndex = 3;
+        const a = li.animate([
+          { transform: `translate(${from.left - r.left}px, ${from.top - r.top}px) scale(1.04)`, rotate: '0deg', boxShadow: lifted, offset: 0, easing: 'cubic-bezier(.45,0,.2,1)' },
+          { transform: 'translate(0, -5px) scale(1.02)', boxShadow: lifted, offset: .72, easing: 'ease-in' },
+          { transform: 'translate(0, 0) scale(1)', boxShadow: rest, offset: 1 }
+        ], { duration: 720 });
+        a.onfinish = a.oncancel = () => { li.style.zIndex = ''; };
+      } else if (before.has(li.dataset.id)) {
+        const dy = before.get(li.dataset.id) - r.top;
+        if (dy) li.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3,.7,.3,1)' });
+      }
+    });
+    text.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+    pad.animate([{ transform: 'translateY(3px)' }, { transform: 'none' }], { duration: 300, easing: 'ease-out' });
+  }
+
+  // ---- one slip, folded if long; tap to open ----
+  function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function highlight(s, q) {
+    const safe = escapeHtml(s);
+    if (!q) return safe;
+    const re = new RegExp('(' + escapeHtml(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+    return safe.replace(re, '<mark>$1</mark>');
+  }
+  // where a slip lies is worked out from its id, so it lies the same way every time
+  function lie(id) {
+    let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    return { r: ((h % 29) / 28 * 2.8 - 1.4).toFixed(2) + 'deg', x: ((h >>> 5) % 8) + '%' };
+  }
+  function lineEl(l, q, rerender) {
+    const li = document.createElement('li'); li.className = 'slip'; li.dataset.id = l.id;
+    const p = lie(l.id); li.style.setProperty('--r', p.r); li.style.setProperty('--x', p.x);
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'line'; btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = '<span class="time">' + escapeHtml(fmtTime(l.at)) + '</span><span class="words">' + highlight(String(l.text), q) + '</span><span class="flap">More</span>';
+    const tools = document.createElement('div'); tools.className = 'tools'; tools.hidden = true;
+    const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'onpaper'; edit.textContent = 'Change';
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'onpaper del'; del.textContent = 'Delete';
+    tools.append(edit, del);
+    btn.addEventListener('click', () => {
+      const open = !li.classList.contains('open');
+      li.classList.toggle('open', open); tools.hidden = !open; btn.setAttribute('aria-expanded', String(open));
+    });
+    del.addEventListener('click', () => {
+      if (!confirm('Delete this line? It can\'t be brought back.')) return;
+      lines = lines.filter(x => x.id !== l.id); store(lines); rerender();
+    });
+    edit.addEventListener('click', () => {
+      const box = document.createElement('div'); box.className = 'edit';
+      const ta = document.createElement('textarea'); ta.value = l.text; ta.setAttribute('aria-label', 'Change this line');
+      const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'save'; ok.textContent = 'Save change';
+      const no = document.createElement('button'); no.type = 'button'; no.className = 'onpaper'; no.textContent = 'Cancel';
+      const r = document.createElement('div'); r.className = 'row'; r.append(ok, no);
+      box.append(ta, r);
+      tools.replaceWith(box); ta.focus();
+      no.addEventListener('click', rerender);
+      ok.addEventListener('click', () => {
+        const v = ta.value.trim(); if (!v) return;
+        const x = lines.find(x => x.id === l.id); if (x) { x.text = v; x.changed = new Date().toISOString(); }
+        store(lines); rerender();
+      });
+    });
+    li.append(btn, tools);
+    return li;
+  }
+  // after slips are on the page, see which ones are too long to show whole
+  function fold(root) {
+    root.querySelectorAll('.slip').forEach(li => {
+      const w = li.querySelector('.words');
+      li.classList.toggle('long', w.scrollHeight > w.clientHeight + 2);
+    });
+  }
+
+  // ---- Today ----
+  function renderToday() {
+    $('date').textContent = fmtDay(Date.now());
+    const key = dayKey(Date.now());
+    const todays = lines.filter(l => dayKey(l.at) === key).reverse();
+    const list = $('todayList'); list.replaceChildren(...todays.map(l => lineEl(l, '', renderToday)));
+    fold(list);
+    $('todayEmpty').hidden = todays.length > 0;
+  }
+
+  // ---- Review: every day, newest first ----
+  function renderReview() {
+    const q = $('find').value.trim();
+    const shown = (q ? lines.filter(l => String(l.text).toLowerCase().includes(q.toLowerCase())) : lines).slice().reverse();
+    const groups = new Map();
+    shown.forEach(l => { const k = dayKey(l.at); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(l); });
+    const days = $('days'); days.replaceChildren();
+    groups.forEach((ls, k) => {
+      const sec = document.createElement('section'); sec.className = 'day';
+      const h = document.createElement('h2');
+      h.innerHTML = escapeHtml(dayName(k)) + ' <span class="n">· ' + ls.length + '</span>';
+      const ol = document.createElement('ol'); ol.className = 'tray'; ls.forEach(l => ol.append(lineEl(l, q, renderReview)));
+      sec.append(h, ol); days.append(sec);
+    });
+    fold(days);
+    const n = lines.length, d = new Set(lines.map(l => dayKey(l.at))).size;
+    $('reviewLead').textContent = n ? (n + (n === 1 ? ' line' : ' lines') + ' over ' + d + (d === 1 ? ' day' : ' days') + ', newest first.') : '';
+    const empty = $('reviewEmpty');
+    empty.hidden = shown.length > 0;
+    empty.textContent = n ? 'No line has "' + q + '" in it.' : 'Nothing here yet. Whatever you put down on Today shows up here.';
+  }
+  $('find').addEventListener('input', renderReview);
+
+  // ---- two screens ----
+  function show(name, push = true) {
+    $('today').hidden = name === 'review';
+    $('review').hidden = name !== 'review';
+    if (name === 'review') renderReview(); else { renderToday(); grow(); }
+    if (push) history.pushState({ s: name }, '', name === 'review' ? '#review' : '#');
+    window.scrollTo(0, 0);
+  }
+  $('toReview').addEventListener('click', () => show('review'));
+  $('toToday').addEventListener('click', () => show('today'));
+  addEventListener('popstate', () => show(location.hash === '#review' ? 'review' : 'today', false));
+
+  // ---- your lines are yours ----
+  $('download').addEventListener('click', () => {
+    let out = 'Mindspace, downloaded ' + new Date().toLocaleString(locale) + '\n';
+    let last = '';
+    lines.forEach(l => {
+      const k = dayKey(l.at);
+      if (k !== last) { out += '\n' + fmtDay(l.at) + '\n\n'; last = k; }
+      out += fmtTime(l.at) + '  ' + String(l.text).replace(/\n/g, '\n       ') + '\n';
+    });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([out], { type: 'text/plain;charset=utf-8' }));
+    a.download = 'mindspace-' + dayKey(Date.now()) + '.txt';
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  });
+  $('wipe').addEventListener('click', () => {
+    if (!lines.length) return;
+    if (!confirm('Delete all ' + lines.length + ' lines from this phone? They can\'t be brought back. You can download them first.')) return;
+    lines = []; store(lines); renderReview();
+  });
+
+  // Coming back to the app on a new day shows the new day. Don't redraw under a line that's being changed.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || document.querySelector('.edit')) return;
+    lines = load(); location.hash === '#review' ? renderReview() : renderToday();
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { grow(); fold(document); });
+
+  onInput();
+  show(location.hash === '#review' ? 'review' : 'today', false);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Mindspace</title>
+<meta name="description" content="Mindspace. Your lines are saved only on this phone.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#faf8f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16151b" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mindspace">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="../../manifest.json">
+<link rel="apple-touch-icon" href="../../icon-180.png">
+<link rel="icon" href="../../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #faf8f3;
+  --bar: #f3efe6;
+  --field: #ffffff;
+  --slip: #e4ede9;
+  --ink: #2a2722;
+  --mute: #5c564d;
+  --line: #2a272224;
+  --acc: #2c6a64;
+  --acc-ink: #ffffff;
+  --acc-soft: #2c6a6422;
+  --mark: #f4dc8c;
+  --danger: #9b3a2e;
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --display: "Instrument Serif", "Newsreader", Georgia, serif;
+  --ui: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16151b;
+    --bar: #1c1b22;
+    --field: #26252d;
+    --slip: #223231;
+    --ink: #ece7dc;
+    --mute: #b4afbf;
+    --line: #ece7dc2b;
+    --acc: #9fd6cc;
+    --acc-ink: #16151b;
+    --acc-soft: #9fd6cc26;
+    --mark: #6a5a1c;
+    --danger: #f0a596;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; height: 100%; }
+body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: var(--bg); color: var(--ink);
+  font: 400 1.0625rem/1.55 var(--ui);
+}
+[hidden] { display: none !important; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* A screen: top bar, the thread, and a bar at the bottom where the thumb is. */
+.screen {
+  position: fixed; left: 0; right: 0; top: var(--top, 0px); height: var(--h, 100dvh);
+  display: flex; flex-direction: column; background: var(--bg);
+}
+.top, .thread > *, .bottom > * { width: min(100%, 40rem); margin-inline: auto; }
+.top {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: max(10px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 10px max(18px, env(safe-area-inset-left));
+}
+.top h1 { font: 400 2rem/1.05 var(--display); margin: 0; letter-spacing: .005em; }
+.top .date { margin: 2px 0 0; color: var(--mute); font-size: 1rem; }
+.quiet {
+  min-height: 44px; min-width: 44px; padding: .5rem 1.05rem; border-radius: 999px;
+  border: 1px solid var(--line); background: transparent; font-weight: 600; font-size: 1rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: .35rem; white-space: nowrap;
+}
+.quiet:hover { border-color: var(--acc); }
+.quiet svg { width: 18px; height: 18px; flex: none; }
+.quiet.back { padding-left: .7rem; }
+.del { color: var(--danger); }
+
+.thread {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  display: flex; flex-direction: column;
+  padding: 0 max(18px, env(safe-area-inset-right)) 14px max(18px, env(safe-area-inset-left));
+}
+.thread::before { content: ""; margin-top: auto; }   /* the thread sits on the bar, like messages do */
+
+ol { list-style: none; padding: 0; margin-block: 0; }
+.item { display: flex; flex-direction: column; align-items: flex-end; margin-top: 14px; }
+.slip {
+  display: block; max-width: 88%; text-align: left;
+  padding: 11px 16px 12px; border: 0; border-radius: 20px 20px 6px 20px;
+  background: var(--slip); color: var(--ink); min-height: 48px;
+}
+.words {
+  font: 400 1.1875rem/1.5 var(--serif); white-space: pre-wrap; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
+}
+.item.open .words { -webkit-line-clamp: unset; display: block; }
+.more { display: block; margin-top: 4px; color: var(--mute); font-size: .9375rem; font-weight: 500; }
+.item.open .more { display: none; }
+.time { margin: 4px 6px 0; color: var(--mute); font-size: .9375rem; font-variant-numeric: tabular-nums; }
+.tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 10px; }
+.edit { width: 100%; margin-top: 2px; }
+.edit textarea {
+  display: block; width: 100%; min-height: 7rem; resize: none; padding: 12px 16px;
+  border-radius: 20px; border: 1px solid var(--acc); background: var(--field);
+  font: 400 1.1875rem/1.5 var(--serif);
+}
+.edit textarea:focus { outline: none; box-shadow: 0 0 0 3px var(--acc-soft); }
+.solid {
+  min-height: 44px; padding: .5rem 1.2rem; border: 0; border-radius: 999px;
+  background: var(--acc); color: var(--acc-ink); font-weight: 600; font-size: 1rem;
+}
+.item.new { animation: rise .32s cubic-bezier(.2,.7,.2,1); }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+
+/* Day breaks: the one loud thing in a quiet thread. */
+.day h2 {
+  font: 400 1.75rem/1.15 var(--display); text-align: center; margin: 44px 0 6px;
+  display: flex; align-items: center; gap: 14px;
+}
+.day h2::before, .day h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.start { text-align: center; color: var(--mute); font-size: 1rem; margin-bottom: 0; padding-top: 28px; }
+
+.blank { padding: 0 4px 10px; }
+.blank .big { font: 400 1.75rem/1.2 var(--display); margin: 0 0 10px; }
+.blank p { margin: 0 0 6px; color: var(--mute); }
+.none { color: var(--mute); text-align: center; padding: 0 8px 24px; margin-bottom: 0; }
+mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 1px; }
+
+/* The bar at the bottom */
+.bottom {
+  flex: none; background: var(--bar); border-top: 1px solid var(--line);
+  padding: 10px max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+.bar { display: flex; align-items: flex-end; gap: 10px; }
+.bar textarea, .bar input {
+  flex: 1; min-width: 0; display: block; margin: 0; resize: none;
+  min-height: 48px; max-height: 38vh; padding: 9px 18px;
+  border-radius: 24px; border: 1px solid var(--line); background: var(--field);
+  font: 400 1.1875rem/1.5 var(--serif);
+}
+.bar input { border-radius: 999px; -webkit-appearance: none; appearance: none; }
+.bar input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+.clear { flex: none; width: 48px; height: 48px; border-radius: 50%; padding: 0; border: 1px solid var(--line); background: var(--field); display: grid; place-items: center; }
+.clear svg { width: 20px; height: 20px; }
+.bar textarea::placeholder, .bar input::placeholder { color: var(--mute); opacity: 1; }
+.bar textarea:focus, .bar input:focus { outline: none; border-color: var(--acc); box-shadow: 0 0 0 3px var(--acc-soft); }
+.send {
+  flex: none; width: 48px; height: 48px; border-radius: 50%; border: 0; padding: 0;
+  background: var(--acc); color: var(--acc-ink); display: grid; place-items: center;
+  transition: opacity .15s, transform .15s;
+}
+.send svg { width: 24px; height: 24px; }
+.send:disabled { opacity: .4; cursor: default; }
+.send:not(:disabled):active { transform: scale(.94); }
+.under { min-height: 1.6rem; margin-top: 6px; margin-bottom: 0; padding: 0 8px; font-size: .9375rem; color: var(--mute); display: flex; }
+.gotit { color: var(--acc); font-weight: 600; }
+
+dialog {
+  width: min(calc(100% - 32px), 26rem); border: 1px solid var(--line); border-radius: 24px;
+  background: var(--bg); color: var(--ink); padding: 24px 22px 20px;
+}
+dialog::backdrop { background: #0b0a0f8c; }
+dialog h2 { font: 400 1.75rem/1.15 var(--display); margin: 0 0 10px; }
+dialog p { margin: 0 0 12px; }
+dialog .stack { display: grid; gap: 10px; margin-top: 18px; }
+dialog .quiet, dialog .solid { width: 100%; min-height: 48px; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<main class="screen" id="today">
+  <header class="top">
+    <div>
+      <h1>Today</h1>
+      <p class="date" id="date"></p>
+    </div>
+    <button class="quiet" type="button" id="toReview">Review</button>
+  </header>
+
+  <div class="thread" id="todayThread">
+    <div class="blank" id="todayEmpty" hidden>
+      <p class="big">Nothing yet today.</p>
+      <p>Write whatever is on your mind in the box below. It stays here, so you don't have to hold on to it.</p>
+      <p>Saved only on this phone. Nothing is sent anywhere.</p>
+    </div>
+    <ol id="todayList" aria-label="Today's lines"></ol>
+  </div>
+
+  <form class="bottom" id="form">
+    <div class="bar">
+      <label class="vh" for="text">What's on your mind?</label>
+      <textarea id="text" rows="1" placeholder="What's on your mind?" autocomplete="off" spellcheck="true" aria-describedby="hint"></textarea>
+      <button class="send" type="submit" id="save" disabled aria-label="Save this line">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg>
+      </button>
+    </div>
+    <p class="under">
+      <span id="hint">Type, or use the microphone on your keyboard.</span>
+      <span class="gotit" id="gotit" role="status" aria-live="polite"></span>
+    </p>
+  </form>
+</main>
+
+<main class="screen" id="review" hidden>
+  <header class="top">
+    <button class="quiet back" type="button" id="toToday">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Today
+    </button>
+    <h1>Review</h1>
+    <button class="quiet" type="button" id="more">More</button>
+  </header>
+
+  <div class="thread" id="reviewThread" tabindex="-1">
+    <p class="start" id="start" hidden>Your lines start here.</p>
+    <div id="days"></div>
+    <p class="none" id="reviewEmpty" hidden></p>
+  </div>
+
+  <div class="bottom">
+    <div class="bar" role="search">
+      <label class="vh" for="find">Find a word</label>
+      <input id="find" type="search" placeholder="Find a word" autocomplete="off" autocapitalize="none" enterkeyhint="search">
+      <button class="clear" type="button" id="clear" aria-label="Clear the word" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="under" id="count" role="status" aria-live="polite"></p>
+  </div>
+</main>
+
+<dialog id="sheet" aria-labelledby="sheetH">
+  <h2 id="sheetH">Your lines</h2>
+  <p id="sheetCount"></p>
+  <p>They are saved only on this phone. Nothing is sent anywhere.</p>
+  <div class="stack">
+    <button class="quiet" type="button" id="download">Download all as text</button>
+    <button class="quiet del" type="button" id="wipe">Delete everything</button>
+    <button class="solid" type="button" id="closeSheet">Close</button>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  const KEY = 'mindspace.lines.v1', DRAFT = 'mindspace.draft.v1';
+  const $ = id => document.getElementById(id);
+  const locale = navigator.language || 'en-GB';
+
+  // ---- storage: only this phone (same as version zero) ----
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; }
+  }
+  function store(lines) { localStorage.setItem(KEY, JSON.stringify(lines)); }
+  let lines = load();
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+  // ---- dates ----
+  const dayKey = d => { const x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+  const fmtTime = d => new Date(d).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+  const fmtDay = d => new Date(d).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+  function dayName(key) {
+    const today = dayKey(Date.now()), y = new Date(); y.setDate(y.getDate() - 1);
+    if (key === today) return 'Today';
+    if (key === dayKey(y)) return 'Yesterday';
+    const [Y, M, D] = key.split('-').map(Number);
+    const d = new Date(Y, M - 1, D);
+    return d.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+  }
+  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+
+  // ---- the screen follows the keyboard, so the bar stays on top of it ----
+  const vv = window.visualViewport;
+  function fit() {
+    if (!vv || Math.abs(vv.scale - 1) > 0.01) return;
+    const s = document.documentElement.style;
+    s.setProperty('--h', vv.height + 'px');
+    s.setProperty('--top', vv.offsetTop + 'px');
+  }
+  if (vv) { vv.addEventListener('resize', () => { fit(); toEnd(current()); }); vv.addEventListener('scroll', fit); fit(); }
+  const current = () => $('review').hidden ? $('todayThread') : $('reviewThread');
+  function toEnd(el) { el.scrollTop = el.scrollHeight; }
+
+  // ---- writing ----
+  const text = $('text'), save = $('save'), gotit = $('gotit'), hint = $('hint');
+  function grow() { text.style.height = 'auto'; text.style.height = (text.scrollHeight + 2) + 'px'; }
+  text.value = localStorage.getItem(DRAFT) || '';
+  let gotTimer;
+  function under() { hint.hidden = !!text.value || !!gotit.textContent; }
+  function onInput() {
+    save.disabled = !text.value.trim();
+    localStorage.setItem(DRAFT, text.value);   // never lose a half-written line
+    if (text.value) { gotit.textContent = ''; clearTimeout(gotTimer); }
+    under(); grow();
+  }
+  text.addEventListener('input', onInput);
+  text.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $('form').requestSubmit(); } });
+  // Keep the keyboard up when the button is tapped, as a message bar does.
+  save.addEventListener('mousedown', e => e.preventDefault());
+  $('form').addEventListener('submit', e => {
+    e.preventDefault();
+    const words = text.value.trim();
+    if (!words) return;
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    lines.push({ id, text: words, at: new Date().toISOString() });
+    store(lines);
+    text.value = ''; localStorage.removeItem(DRAFT); onInput();
+    gotit.textContent = 'Got it'; under();
+    clearTimeout(gotTimer); gotTimer = setTimeout(() => { gotit.textContent = ''; under(); }, 2200);
+    renderToday(id);
+  });
+
+  // ---- one line; long ones fold; tap to open ----
+  function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function highlight(s, q) {
+    const safe = escapeHtml(s);
+    if (!q) return safe;
+    const re = new RegExp('(' + escapeHtml(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+    return safe.replace(re, '<mark>$1</mark>');
+  }
+  function lineEl(l, q, rerender) {
+    const li = document.createElement('li'); li.className = 'item'; li.dataset.id = l.id;
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'slip'; btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = '<span class="words">' + highlight(l.text, q) + '</span><span class="more" hidden>Read all of it</span>';
+    const time = document.createElement('span'); time.className = 'time'; time.textContent = fmtTime(l.at);
+    const tools = document.createElement('div'); tools.className = 'tools'; tools.hidden = true;
+    const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'quiet'; edit.textContent = 'Change';
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'quiet del'; del.textContent = 'Delete';
+    tools.append(edit, del);
+    btn.addEventListener('click', () => {
+      const open = !li.classList.contains('open');
+      li.classList.toggle('open', open); tools.hidden = !open; btn.setAttribute('aria-expanded', String(open));
+      if (open) tools.scrollIntoView({ block: 'nearest' });
+    });
+    del.addEventListener('click', () => {
+      if (!confirm('Delete this line? It can\'t be brought back.')) return;
+      lines = lines.filter(x => x.id !== l.id); store(lines); rerender();
+    });
+    edit.addEventListener('click', () => {
+      const box = document.createElement('div'); box.className = 'edit';
+      const ta = document.createElement('textarea'); ta.value = l.text; ta.setAttribute('aria-label', 'Change this line');
+      const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'solid'; ok.textContent = 'Save change';
+      const no = document.createElement('button'); no.type = 'button'; no.className = 'quiet'; no.textContent = 'Cancel';
+      const r = document.createElement('div'); r.className = 'tools'; r.append(no, ok);
+      box.append(ta, r);
+      btn.hidden = true; time.hidden = true; tools.replaceWith(box);
+      ta.style.height = Math.min(ta.scrollHeight + 2, innerHeight * 0.4) + 'px';
+      ta.focus(); setTimeout(() => box.scrollIntoView({ block: 'nearest' }), 350);
+      no.addEventListener('click', () => rerender());
+      ok.addEventListener('click', () => {
+        const v = ta.value.trim(); if (!v) return;
+        const x = lines.find(x => x.id === l.id); if (x) { x.text = v; x.changed = new Date().toISOString(); }
+        store(lines); rerender();
+      });
+    });
+    li.append(btn, time, tools);
+    return li;
+  }
+  // Only lines that are really cut short say so.
+  function markFolded(root) {
+    root.querySelectorAll('.item').forEach(li => {
+      const w = li.querySelector('.words');
+      li.querySelector('.more').hidden = !(w.scrollHeight > w.clientHeight + 2);
+    });
+  }
+
+  // ---- Today: the day's thread, oldest at the top, newest by the bar ----
+  function renderToday(newId) {
+    $('date').textContent = fmtDay(Date.now());
+    const key = dayKey(Date.now());
+    const todays = lines.filter(l => dayKey(l.at) === key);
+    const list = $('todayList');
+    const keep = typeof newId === 'string' ? null : $('todayThread').scrollTop;
+    list.replaceChildren(...todays.map(l => lineEl(l, '', () => renderToday(false))));
+    list.hidden = !todays.length;
+    $('todayEmpty').hidden = todays.length > 0;
+    markFolded(list);
+    if (typeof newId === 'string') { const el = list.querySelector('[data-id="' + newId + '"]'); if (el) el.classList.add('new'); }
+    if (newId === false && keep !== null) $('todayThread').scrollTop = keep; else toEnd($('todayThread'));
+  }
+
+  // ---- Review: the same thread, going back through the days ----
+  function renderReview(stay) {
+    const q = $('find').value.trim();
+    $('clear').hidden = !$('find').value;
+    const shown = q ? lines.filter(l => l.text.toLowerCase().includes(q.toLowerCase())) : lines.slice();
+    shown.sort((a, b) => new Date(a.at) - new Date(b.at));
+    const groups = new Map();
+    shown.forEach(l => { const k = dayKey(l.at); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(l); });
+    const days = $('days'), thread = $('reviewThread'), keep = thread.scrollTop;
+    days.replaceChildren();
+    groups.forEach((ls, k) => {
+      const sec = document.createElement('section'); sec.className = 'day';
+      const h = document.createElement('h2'); h.textContent = dayName(k);
+      const ol = document.createElement('ol'); ls.forEach(l => ol.append(lineEl(l, q, () => renderReview(true))));
+      sec.append(h, ol); days.append(sec);
+    });
+    markFolded(days);
+    const n = lines.length, d = new Set(lines.map(l => dayKey(l.at))).size;
+    $('start').hidden = !n || !!q;
+    const empty = $('reviewEmpty');
+    empty.hidden = shown.length > 0;
+    empty.textContent = n ? 'No line has "' + q + '" in it.' : 'Nothing here yet. Whatever you write on Today shows up here.';
+    $('count').textContent = !n ? '' : q
+      ? (shown.length ? plural(shown.length, 'line has', 'lines have') + ' "' + q + '" in ' + (shown.length === 1 ? 'it' : 'them') + '.' : '')
+      : plural(n, 'line', 'lines') + ' over ' + plural(d, 'day', 'days') + '. Newest at the bottom.';
+    $('sheetCount').textContent = n ? plural(n, 'line', 'lines') + ' over ' + plural(d, 'day', 'days') + '.' : 'No lines yet.';
+    if (stay === true) thread.scrollTop = keep; else toEnd(thread);
+  }
+  $('find').addEventListener('input', () => renderReview());
+  $('clear').addEventListener('mousedown', e => e.preventDefault());
+  $('clear').addEventListener('click', () => { $('find').value = ''; renderReview(); });
+
+  // ---- two screens ----
+  function show(name, push = true) {
+    $('today').hidden = name === 'review';
+    $('review').hidden = name !== 'review';
+    if (name === 'review') renderReview(); else renderToday();
+    if (push) history.pushState({ s: name }, '', name === 'review' ? '#review' : '#');
+  }
+  $('toReview').addEventListener('click', () => show('review'));
+  $('toToday').addEventListener('click', () => show('today'));
+  addEventListener('popstate', () => show(location.hash === '#review' ? 'review' : 'today', false));
+
+  // ---- your lines are yours ----
+  const sheet = $('sheet');
+  $('more').addEventListener('click', () => sheet.showModal());
+  $('closeSheet').addEventListener('click', () => sheet.close());
+  sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
+  $('download').addEventListener('click', () => {
+    let out = 'Mindspace, downloaded ' + new Date().toLocaleString(locale) + '\n';
+    let last = '';
+    lines.forEach(l => {
+      const k = dayKey(l.at);
+      if (k !== last) { out += '\n' + fmtDay(l.at) + '\n\n'; last = k; }
+      out += fmtTime(l.at) + '  ' + l.text.replace(/\n/g, '\n       ') + '\n';
+    });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([out], { type: 'text/plain;charset=utf-8' }));
+    a.download = 'mindspace-' + dayKey(Date.now()) + '.txt';
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  });
+  $('wipe').addEventListener('click', () => {
+    if (!lines.length) return;
+    if (!confirm('Delete all ' + lines.length + ' lines from this phone? They can\'t be brought back. You can download them first.')) return;
+    lines = []; store(lines); sheet.close(); renderReview();
+  });
+
+  // Coming back to the app on a new day shows the new day.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    if (document.querySelector('.edit')) return;          // don't throw away a change in progress
+    lines = load(); location.hash === '#review' ? renderReview(true) : renderToday(false);
+  });
+
+  onInput();
+  show(location.hash === '#review' ? 'review' : 'today', false);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { grow(); markFolded(document); toEnd(current()); });
+})();
+</script>
+</body>
+</html>
