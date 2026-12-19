@@ -50,12 +50,22 @@ button { cursor: pointer; touch-action: manipulation; }
 .dayhead h1 { margin: 0; font: 400 clamp(2.75rem, 13vw, 3.75rem)/.95 var(--display); }
 .dayhead p { margin: 6px 0 0; color: var(--mute); font: 400 1.1875rem var(--display); }
 
-/* The note itself: no box, just the page */
+/* Writing: the screen is the note. The note scrolls on its own and always fits
+   above the keyboard (--vvh follows the visible area), so the page never jumps. */
+html.writing, html.writing body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+#write { height: var(--vvh, 100dvh); min-height: 0; display: flex; flex-direction: column; padding-bottom: 0; }
+#write .top, #write .dayhead, #pastFoot { flex: none; }
 #note {
-  display: block; width: 100%; min-height: 55dvh; margin: 14px 0 0; padding: 0 0 10rem;
-  border: 0; background: none; resize: none; outline: none; overflow: hidden;
+  display: block; flex: 1; min-height: 0; width: 100%; margin: 12px 0 0; padding: 0 0 6.5rem;
+  border: 0; background: none; resize: none; outline: none; overflow-y: auto; -webkit-overflow-scrolling: touch;
   font: 400 1.25rem/1.6 var(--serif); caret-color: var(--acc);
 }
+/* While typing: the date gets small and Speak steps aside */
+html.typing .dayhead { margin: 2px 0 0; display: flex; align-items: baseline; gap: .5rem; }
+html.typing .dayhead h1 { font-size: 1.5rem; }
+html.typing .dayhead p { margin: 0; font-size: 1.125rem; }
+html.typing #note { padding-bottom: 2rem; }
+html.typing .foot { display: none; }
 #note::placeholder { color: var(--mute); opacity: 1; }
 
 /* Bottom: quiet status on the left, Speak on the right */
@@ -207,7 +217,18 @@ mark { background: var(--soft); color: inherit; border-radius: 3px; box-shadow: 
   const note = $('note'), saved = $('saved');
   let open = dayKey(Date.now());
   let shown = null;   // the day whose note is in the box; nothing is saved until one is
-  function fit() { note.style.height = 'auto'; note.style.height = note.scrollHeight + 'px'; }
+
+  // Keep the writing screen exactly the size of what's visible above the keyboard.
+  const vv = window.visualViewport;
+  function sizeToView() {
+    document.documentElement.style.setProperty('--vvh', (vv ? vv.height : innerHeight) + 'px');
+    if (document.documentElement.classList.contains('writing') && (window.scrollY || (vv && vv.offsetTop))) scrollTo(0, 0);
+  }
+  if (vv) { vv.addEventListener('resize', sizeToView); vv.addEventListener('scroll', sizeToView); }
+  addEventListener('resize', sizeToView);
+  sizeToView();
+  note.addEventListener('focus', () => document.documentElement.classList.add('typing'));
+  note.addEventListener('blur', () => document.documentElement.classList.remove('typing'));
   function put(k, text) {
     if (text.trim()) notes[k] = { text, updated: new Date().toISOString() };
     else delete notes[k];
@@ -223,7 +244,7 @@ mark { background: var(--soft); color: inherit; border-radius: 3px; box-shadow: 
     saved.textContent = 'Saved on this phone';
     clearTimeout(savedTimer); savedTimer = setTimeout(() => { saved.textContent = ''; }, 2500);
   }
-  note.addEventListener('input', () => { fit(); clearTimeout(timer); timer = setTimeout(saveNow, 400); });
+  note.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(saveNow, 600); });
   note.addEventListener('blur', saveNow);
   addEventListener('pagehide', saveNow);
 
@@ -242,7 +263,7 @@ mark { background: var(--soft); color: inherit; border-radius: 3px; box-shadow: 
     $('pastFoot').hidden = isToday || !notes[k];
     $('speakBtn').hidden = !isToday;
     saved.textContent = '';
-    requestAnimationFrame(fit);
+
   }
 
   // ---- Speak: adds to today's note, with the time ----
@@ -269,12 +290,12 @@ mark { background: var(--soft); color: inherit; border-radius: 3px; box-shadow: 
     const cur = notes[k] ? notes[k].text.replace(/\s+$/, '') : '';
     const text = (cur ? cur + '\n\n' : '') + nowTime() + '  ' + said;
     put(k, text);
-    note.value = text; fit();
+    note.value = text;
     localStorage.removeItem(QDRAFT); qt.value = '';
     closeQuick();
     saved.textContent = 'Added to today';
     clearTimeout(savedTimer); savedTimer = setTimeout(() => { saved.textContent = ''; }, 2500);
-    requestAnimationFrame(() => scrollTo(0, document.body.scrollHeight));
+    requestAnimationFrame(() => { note.scrollTop = note.scrollHeight; });
   });
 
   // ---- Review: every day's note, newest first ----
@@ -314,6 +335,7 @@ mark { background: var(--soft); color: inherit; border-radius: 3px; box-shadow: 
     saveNow();
     const rev = screen === 'review';
     $('write').hidden = rev; $('foot').hidden = rev; $('review').hidden = !rev;
+    document.documentElement.classList.toggle('writing', !rev);
     if (rev) { renderReview(); scrollTo(0, 0); }
     else { showDay(k || dayKey(Date.now())); scrollTo(0, 0); }
     if (push) history.pushState({ s: screen, k }, '', rev ? '#review' : (k && k !== dayKey(Date.now()) ? '#' + k : '#'));
