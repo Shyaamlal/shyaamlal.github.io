@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Mindspace</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#faf8f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16151b" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mindspace">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root {
+  --paper: #faf8f3; --paper2: #f1ede3; --ink: #2a2722; --mute: #5f594f; --rule: #2a27221f;
+  --acc: #2c6a64; --acc-ink: #fff; --soft: #2c6a6414; --danger: #9b3a2e; --shade: #2a272233;
+  --display: "Instrument Serif", Georgia, serif;
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --ui: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #16151b; --paper2: #201f26; --ink: #ece7dc; --mute: #b4afbf; --rule: #ece7dc1f; --acc: #9fd6cc; --acc-ink: #16151b; --soft: #9fd6cc1a; --danger: #f0a596; --shade: #00000080; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.6 var(--ui); min-height: 100dvh; }
+[hidden] { display: none !important; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--acc); outline-offset: 3px; border-radius: 8px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.sheet {
+  width: min(100%, 40rem); margin-inline: auto; min-height: 100dvh;
+  padding: max(12px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) 0 max(22px, env(safe-area-inset-left));
+}
+.top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; }
+.mark { font: 600 .9375rem var(--ui); letter-spacing: .02em; color: var(--mute); margin: 0; }
+.link { min-height: 44px; padding: 0 .3rem; border: 0; background: none; color: var(--acc); font-weight: 600; font-size: 1rem; display: inline-flex; align-items: center; gap: .3rem; }
+.link svg { width: 18px; height: 18px; }
+
+.dayhead { margin: 14px 0 6px; }
+.dayhead h1 { margin: 0; font: 400 clamp(2.75rem, 13vw, 3.75rem)/.95 var(--display); }
+.dayhead p { margin: 6px 0 0; color: var(--mute); font: 400 1.1875rem var(--display); }
+
+/* The note itself: no box, just the page */
+#note {
+  display: block; width: 100%; min-height: 55dvh; margin: 14px 0 0; padding: 0 0 10rem;
+  border: 0; background: none; resize: none; outline: none; overflow: hidden;
+  font: 400 1.25rem/1.6 var(--serif); caret-color: var(--acc);
+}
+#note::placeholder { color: var(--mute); opacity: 1; }
+
+/* Bottom: quiet status on the left, Speak on the right */
+.foot {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--paper) 45%);
+  padding: 26px max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
+}
+.foot > div { width: min(100%, 40rem); margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.saved { color: var(--mute); font-size: .9375rem; }
+.speak {
+  pointer-events: auto; min-height: 52px; padding: 0 1.3rem 0 1.05rem; border: 0; border-radius: 999px;
+  background: var(--acc); color: var(--acc-ink); font-weight: 600; font-size: 1.0625rem;
+  display: inline-flex; align-items: center; gap: .5rem; box-shadow: 0 6px 20px var(--shade);
+}
+.speak svg { width: 22px; height: 22px; }
+
+/* Speak: a quick box that adds to today's note */
+.quick { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; justify-content: flex-end; background: var(--shade); }
+.quick form {
+  width: min(100%, 40rem); margin-inline: auto; background: var(--paper); border-radius: 22px 22px 0 0;
+  padding: 20px max(20px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  box-shadow: 0 -8px 30px var(--shade);
+}
+.quick h2 { margin: 0 0 4px; font: 400 1.75rem/1.1 var(--display); }
+.quick p { margin: 0 0 12px; color: var(--mute); }
+.quick textarea { width: 100%; min-height: 7rem; max-height: 40dvh; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--rule); background: var(--paper2); font: 400 1.1875rem/1.5 var(--serif); resize: none; }
+.quick textarea:focus { outline: none; border-color: var(--acc); box-shadow: 0 0 0 3px var(--soft); }
+.quick .row { display: flex; gap: 10px; margin-top: 12px; }
+.solid { min-height: 48px; padding: .6rem 1.4rem; border-radius: 999px; border: 0; background: var(--acc); color: var(--acc-ink); font-weight: 600; }
+.solid:disabled { opacity: .45; cursor: default; }
+.quiet { min-height: 48px; padding: .55rem 1.2rem; border-radius: 999px; border: 1px solid var(--rule); background: transparent; font-weight: 600; }
+.quiet.del { color: var(--danger); }
+
+/* Review */
+.find { position: sticky; top: 0; z-index: 4; background: var(--paper); padding: 10px 0 12px; }
+.find input { width: 100%; min-height: 48px; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--rule); background: var(--paper2); font-size: 1.0625rem; }
+.find input:focus { outline: none; border-color: var(--acc); box-shadow: 0 0 0 3px var(--soft); }
+.count { color: var(--mute); margin: 2px 0 10px; }
+ol { list-style: none; margin: 0; padding: 0; }
+.day { border-top: 1px solid var(--rule); }
+.day button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 18px 0; }
+.day h2 { margin: 0; font: 400 1.75rem/1.1 var(--display); }
+.day .when { display: block; color: var(--mute); font-size: .9375rem; margin-top: 2px; }
+.day .peek { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 8px; font: 400 1.125rem/1.5 var(--serif); white-space: pre-wrap; overflow-wrap: anywhere; }
+mark { background: var(--soft); color: inherit; border-radius: 3px; box-shadow: 0 0 0 2px var(--soft); }
+.none { color: var(--mute); margin: 18px 0 0; }
+.own { margin: 48px 0 0; padding: 22px 0 max(30px, env(safe-area-inset-bottom)); border-top: 1px solid var(--rule); display: grid; gap: 14px; }
+.own p { margin: 0; color: var(--mute); }
+.own div { display: flex; flex-wrap: wrap; gap: 10px; }
+.pastfoot { margin: 0 0 0; padding: 0 0 max(30px, env(safe-area-inset-bottom)); }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<main class="sheet" id="write">
+  <div class="top">
+    <button class="link" type="button" id="back" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Review
+    </button>
+    <p class="mark" id="markToday">Mindspace</p>
+    <button class="link" type="button" id="toReview">Review
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+    <button class="link" type="button" id="toToday" hidden>Today</button>
+  </div>
+  <header class="dayhead">
+    <h1 id="dayName"></h1>
+    <p id="dayDate"></p>
+  </header>
+  <label class="vh" for="note" id="noteLabel">Today's note</label>
+  <textarea id="note" placeholder="What's on your mind?" autocomplete="off" spellcheck="true"></textarea>
+  <div class="pastfoot" id="pastFoot" hidden><button class="quiet del" type="button" id="delDay">Delete this day's note</button></div>
+</main>
+
+<footer class="foot" id="foot">
+  <div>
+    <span class="saved" id="saved" role="status" aria-live="polite"></span>
+    <button class="speak" type="button" id="speakBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Speak
+    </button>
+  </div>
+</footer>
+
+<div class="quick" id="quick" hidden>
+  <form id="quickForm" role="dialog" aria-modal="true" aria-labelledby="quickH">
+    <h2 id="quickH">Say it</h2>
+    <p>Tap the microphone on your keyboard and talk. It goes into today's note with the time.</p>
+    <label class="vh" for="quickText">What you said</label>
+    <textarea id="quickText" autocomplete="off"></textarea>
+    <div class="row">
+      <button class="solid" type="submit" id="quickAdd" disabled>Add to today</button>
+      <button class="quiet" type="button" id="quickCancel">Cancel</button>
+    </div>
+  </form>
+</div>
+
+<main class="sheet" id="review" hidden>
+  <div class="top">
+    <button class="link" type="button" id="reviewToToday">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Today
+    </button>
+    <h1 class="mark">Review</h1>
+  </div>
+  <div class="find">
+    <label class="vh" for="q">Find a word</label>
+    <input id="q" type="search" placeholder="Find a word" autocomplete="off">
+  </div>
+  <p class="count" id="count"></p>
+  <ol id="days"></ol>
+  <p class="none" id="none" hidden></p>
+  <section class="own" aria-label="Your notes">
+    <p>Your notes are saved only on this phone. Nothing is sent anywhere.</p>
+    <div>
+      <button class="quiet" type="button" id="download">Download all as text</button>
+      <button class="quiet del" type="button" id="wipe">Delete everything</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const KEY = 'mindspace.notes.v1', QDRAFT = 'mindspace.quickdraft.v1';
+  const $ = id => document.getElementById(id);
+  const locale = navigator.language || 'en-GB';
+
+  // ---- storage: one note per day, only on this phone ----
+  const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } };
+  let notes = load();
+  const store = () => localStorage.setItem(KEY, JSON.stringify(notes));
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+  const pad = n => String(n).padStart(2, '0');
+  const dayKey = d => { const x = new Date(d); return x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate()); };
+  const keyDate = k => { const [Y, M, D] = k.split('-').map(Number); return new Date(Y, M - 1, D); };
+  const nowTime = () => new Date().toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+  const weekday = d => d.toLocaleDateString(locale, { weekday: 'long' });
+  const longDate = d => d.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+  function name(k) {
+    const y = new Date(); y.setDate(y.getDate() - 1);
+    if (k === dayKey(Date.now())) return 'Today';
+    if (k === dayKey(y)) return 'Yesterday';
+    return weekday(keyDate(k));
+  }
+
+  // ---- the note being written ----
+  const note = $('note'), saved = $('saved');
+  let open = dayKey(Date.now());
+  let shown = null;   // the day whose note is in the box; nothing is saved until one is
+  function fit() { note.style.height = 'auto'; note.style.height = note.scrollHeight + 'px'; }
+  function put(k, text) {
+    if (text.trim()) notes[k] = { text, updated: new Date().toISOString() };
+    else delete notes[k];
+    store();
+  }
+  let timer, savedTimer;
+  function saveNow() {
+    clearTimeout(timer);
+    if (shown !== open) return;
+    const cur = notes[open] ? notes[open].text : '';
+    if (note.value === cur) return;
+    put(open, note.value);
+    saved.textContent = 'Saved on this phone';
+    clearTimeout(savedTimer); savedTimer = setTimeout(() => { saved.textContent = ''; }, 2500);
+  }
+  note.addEventListener('input', () => { fit(); clearTimeout(timer); timer = setTimeout(saveNow, 400); });
+  note.addEventListener('blur', saveNow);
+  addEventListener('pagehide', saveNow);
+
+  function showDay(k) {
+    saveNow();
+    open = k;
+    const isToday = k === dayKey(Date.now()), d = keyDate(k);
+    $('dayName').textContent = isToday ? weekday(d) : name(k);
+    $('dayDate').textContent = isToday ? longDate(d) : (name(k) === 'Yesterday' ? weekday(d) + ', ' : '') + longDate(d);
+    $('noteLabel').textContent = isToday ? "Today's note" : 'Note for ' + weekday(d) + ' ' + longDate(d);
+    note.placeholder = isToday ? "What's on your mind?" : '';
+    note.value = notes[k] ? notes[k].text : '';
+    shown = k;
+    $('back').hidden = isToday; $('markToday').hidden = !isToday;
+    $('toReview').hidden = !isToday; $('toToday').hidden = isToday;
+    $('pastFoot').hidden = isToday || !notes[k];
+    $('speakBtn').hidden = !isToday;
+    saved.textContent = '';
+    requestAnimationFrame(fit);
+  }
+
+  // ---- Speak: adds to today's note, with the time ----
+  const quick = $('quick'), qt = $('quickText'), qAdd = $('quickAdd');
+  let lastFocus;
+  function openQuick() {
+    lastFocus = document.activeElement;
+    quick.hidden = false;
+    qt.value = localStorage.getItem(QDRAFT) || ''; qAdd.disabled = !qt.value.trim();
+    qt.focus();
+  }
+  function closeQuick() { quick.hidden = true; (lastFocus || $('speakBtn')).focus(); }
+  $('speakBtn').addEventListener('click', openQuick);
+  $('quickCancel').addEventListener('click', () => { localStorage.removeItem(QDRAFT); closeQuick(); });
+  quick.addEventListener('click', e => { if (e.target === quick) closeQuick(); });
+  quick.addEventListener('keydown', e => { if (e.key === 'Escape') closeQuick(); });
+  qt.addEventListener('input', () => { qAdd.disabled = !qt.value.trim(); localStorage.setItem(QDRAFT, qt.value); });
+  $('quickForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const said = qt.value.trim(); if (!said) return;
+    const k = dayKey(Date.now());
+    if (open !== k) showDay(k);
+    saveNow();
+    const cur = notes[k] ? notes[k].text.replace(/\s+$/, '') : '';
+    const text = (cur ? cur + '\n\n' : '') + nowTime() + '  ' + said;
+    put(k, text);
+    note.value = text; fit();
+    localStorage.removeItem(QDRAFT); qt.value = '';
+    closeQuick();
+    saved.textContent = 'Added to today';
+    clearTimeout(savedTimer); savedTimer = setTimeout(() => { saved.textContent = ''; }, 2500);
+    requestAnimationFrame(() => scrollTo(0, document.body.scrollHeight));
+  });
+
+  // ---- Review: every day's note, newest first ----
+  const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function snippet(text, q) {
+    if (!q) return esc(text);
+    const i = text.toLowerCase().indexOf(q.toLowerCase());
+    const start = Math.max(0, text.lastIndexOf('\n', i) + 1, i - 80);
+    const part = (start > 0 ? '…' : '') + text.slice(start);
+    const re = new RegExp('(' + esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+    return esc(part).replace(re, '<mark>$1</mark>');
+  }
+  function renderReview() {
+    const q = $('q').value.trim();
+    const keys = Object.keys(notes).sort().reverse();
+    const shown = q ? keys.filter(k => notes[k].text.toLowerCase().includes(q.toLowerCase())) : keys;
+    const ol = $('days'); ol.replaceChildren();
+    shown.forEach(k => {
+      const li = document.createElement('li'); li.className = 'day';
+      const d = keyDate(k), n = name(k);
+      li.innerHTML = '<button type="button"><h2></h2><span class="when"></span><span class="peek"></span></button>';
+      li.querySelector('h2').textContent = n;
+      li.querySelector('.when').textContent = (n === 'Today' || n === 'Yesterday') ? weekday(d) + ', ' + longDate(d) : longDate(d);
+      li.querySelector('.peek').innerHTML = snippet(notes[k].text, q);
+      li.querySelector('button').addEventListener('click', () => show('write', k));
+      ol.append(li);
+    });
+    $('count').textContent = q ? (shown.length ? '"' + q + '" is in ' + shown.length + (shown.length === 1 ? ' day.' : ' days.') : '')
+      : (keys.length ? keys.length + (keys.length === 1 ? ' day' : ' days') + ' written, newest first.' : '');
+    const none = $('none'); none.hidden = shown.length > 0;
+    none.textContent = keys.length ? 'No day has "' + q + '" in it.' : "Nothing here yet. Whatever you write on today's note shows up here.";
+  }
+  $('q').addEventListener('input', renderReview);
+
+  // ---- moving around ----
+  function show(screen, k, push = true) {
+    saveNow();
+    const rev = screen === 'review';
+    $('write').hidden = rev; $('foot').hidden = rev; $('review').hidden = !rev;
+    if (rev) { renderReview(); scrollTo(0, 0); }
+    else { showDay(k || dayKey(Date.now())); scrollTo(0, 0); }
+    if (push) history.pushState({ s: screen, k }, '', rev ? '#review' : (k && k !== dayKey(Date.now()) ? '#' + k : '#'));
+  }
+  $('toReview').addEventListener('click', () => show('review'));
+  $('back').addEventListener('click', () => show('review'));
+  $('toToday').addEventListener('click', () => show('write'));
+  $('reviewToToday').addEventListener('click', () => show('write'));
+  addEventListener('popstate', () => {
+    const h = location.hash.slice(1);
+    if (h === 'review') show('review', null, false);
+    else show('write', /^\d{4}-\d{2}-\d{2}$/.test(h) ? h : null, false);
+  });
+  $('delDay').addEventListener('click', () => {
+    if (!confirm("Delete this day's note? It can't be brought back.")) return;
+    delete notes[open]; store(); note.value = ''; show('review');
+  });
+
+  // ---- yours to keep or delete ----
+  $('download').addEventListener('click', () => {
+    saveNow();
+    let out = 'Mindspace, downloaded ' + new Date().toLocaleString(locale) + '\n';
+    Object.keys(notes).sort().forEach(k => { const d = keyDate(k); out += '\n\n' + weekday(d) + ', ' + longDate(d) + '\n\n' + notes[k].text.replace(/\s+$/, '') + '\n'; });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([out], { type: 'text/plain;charset=utf-8' }));
+    a.download = 'mindspace-' + dayKey(Date.now()) + '.txt';
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  });
+  $('wipe').addEventListener('click', () => {
+    const n = Object.keys(notes).length; if (!n) return;
+    if (!confirm('Delete all ' + n + " days of notes from this phone? They can't be brought back. You can download them first.")) return;
+    notes = {}; store(); renderReview();
+  });
+
+  // Coming back on a new day opens the new day's note.
+  let shownDay = dayKey(Date.now());
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { saveNow(); return; }
+    notes = load();
+    const today = dayKey(Date.now());
+    if (!$('write').hidden && open === shownDay && today !== shownDay) showDay(today);
+    else if (!$('write').hidden && document.activeElement !== note) showDay(open);
+    shownDay = today;
+  });
+
+  const h = location.hash.slice(1);
+  const params = new URLSearchParams(location.search);
+  if (h === 'review') show('review', null, false);
+  else show('write', /^\d{4}-\d{2}-\d{2}$/.test(h) ? h : null, false);
+  if (params.has('speak')) openQuick();
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
+})();
+</script>
+</body>
+</html>
