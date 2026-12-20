@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Mindspace</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#faf8f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16151b" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mindspace">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root {
+  --paper: #faf8f3; --paper2: #f1ede3; --card: #ffffff; --ink: #2a2722; --mute: #5f594f; --rule: #2a27221f;
+  --acc: #2c6a64; --acc-ink: #fff; --soft: #2c6a6414; --danger: #9b3a2e; --shade: #2a272226;
+  --display: "Instrument Serif", Georgia, serif;
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --ui: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --tabs: 64px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #16151b; --paper2: #201f26; --card: #1f1e25; --ink: #ece7dc; --mute: #b4afbf; --rule: #ece7dc1f; --acc: #9fd6cc; --acc-ink: #16151b; --soft: #9fd6cc1a; --danger: #f0a596; --shade: #00000066; }
+}
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.6 var(--ui); min-height: 100dvh; overflow-x: clip; }
+[hidden] { display: none !important; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--acc); outline-offset: 3px; border-radius: 8px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.screen {
+  width: min(100%, 38rem); margin-inline: auto; min-height: 100dvh;
+  padding: max(16px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) calc(var(--tabs) + 24px + env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
+}
+.head { margin: 8px 0 18px; }
+.head h1 { margin: 0; font: 400 clamp(2.6rem, 12vw, 3.5rem)/.98 var(--display); }
+.head p { margin: 6px 0 0; color: var(--mute); }
+.sample { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: .9375rem; color: var(--mute); background: var(--paper2); border-radius: 14px; padding: 10px 14px; margin: 4px 0 6px; }
+.sample button { min-height: 44px; border: 0; background: none; color: var(--acc); font-weight: 600; padding: 0 4px; }
+
+/* lines */
+.day { margin-top: 26px; }
+.day h2 { margin: 0 0 4px; font: 400 1.6rem/1.1 var(--display); }
+.day h2 span { font: 400 .9375rem var(--ui); color: var(--mute); margin-left: .5rem; }
+ol { list-style: none; margin: 0; padding: 0; }
+.line { display: grid; grid-template-columns: 4.6rem 1fr; gap: 12px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--rule); }
+.line:first-child { border-top: 0; }
+#voiceLines .line { grid-template-columns: 6.6rem 1fr; }
+.time { color: var(--mute); font-size: .875rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.words { font: 400 1.1875rem/1.5 var(--serif); white-space: pre-wrap; overflow-wrap: anywhere; }
+.empty { color: var(--mute); margin: 6px 0 0; }
+
+/* speaking and typing */
+.capture { margin: 6px 0 4px; }
+.capture label { display: block; font: 400 1.5rem/1.2 var(--display); margin-bottom: 10px; }
+.capture textarea { width: 100%; min-height: 6.5rem; max-height: 40dvh; padding: 14px 16px; border-radius: 18px; border: 1px solid var(--rule); background: var(--card); font: 400 1.1875rem/1.5 var(--serif); resize: none; }
+.capture textarea:focus { outline: none; border-color: var(--acc); box-shadow: 0 0 0 3px var(--soft); }
+.capture .hint { color: var(--mute); font-size: .9375rem; margin: 8px 2px 0; display: flex; gap: .5rem; align-items: center; }
+.capture .hint svg { width: 18px; height: 18px; flex: none; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+.solid { min-height: 50px; padding: .65rem 1.5rem; border-radius: 999px; border: 0; background: var(--acc); color: var(--acc-ink); font-weight: 600; }
+.solid:disabled { opacity: .4; cursor: default; }
+.quiet { min-height: 48px; padding: .55rem 1.2rem; border-radius: 999px; border: 1px solid var(--rule); background: transparent; font-weight: 600; }
+.text { min-height: 44px; border: 0; background: none; color: var(--acc); font-weight: 600; padding: 0 6px; }
+.got { color: var(--acc); font-weight: 600; opacity: 0; transition: opacity .25s; }
+.got.on { opacity: 1; }
+
+/* Review: one group at a time */
+.group { background: var(--card); border: 1px solid var(--rule); border-radius: 22px; padding: 22px 20px 20px; box-shadow: 0 10px 30px var(--shade); }
+.group .lead { color: var(--mute); margin: 0 0 14px; }
+.quote { margin: 0; padding: 12px 0 12px 14px; border-left: 2px solid var(--acc); }
+.quote + .quote { margin-top: 10px; }
+.quote p { margin: 0; font: 400 1.25rem/1.5 var(--serif); }
+.quote .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; }
+.quote time { color: var(--mute); font-size: .875rem; }
+.quote .text { font-size: .9375rem; color: var(--mute); }
+.quote.out { opacity: .4; }
+.quote.out p { text-decoration: line-through; }
+.ask { margin: 20px 0 0; font: 400 1.75rem/1.15 var(--display); }
+.answer { display: flex; gap: 10px; margin-top: 14px; }
+.answer .solid, .answer .quiet { flex: 1; }
+.name { margin-top: 16px; }
+.name label { display: block; color: var(--mute); margin-bottom: 8px; }
+.name input { width: 100%; min-height: 52px; padding: 10px 16px; border-radius: 14px; border: 1px solid var(--rule); background: var(--paper); font: 400 1.25rem var(--serif); }
+.name input:focus { outline: none; border-color: var(--acc); box-shadow: 0 0 0 3px var(--soft); }
+.done { text-align: center; padding: 40px 10px; }
+.done h2 { font: 400 2rem/1.1 var(--display); margin: 0 0 8px; }
+.done p { color: var(--mute); margin: 0 0 18px; }
+.pop { animation: pop .35s ease-out both; }
+@keyframes pop { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* Voices */
+.voice { display: block; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--rule); border-radius: 18px; padding: 16px 18px; margin-bottom: 12px; }
+.voice h2 { margin: 0; font: 400 1.75rem/1.1 var(--display); }
+.voice p { margin: 4px 0 0; color: var(--mute); }
+.back { min-height: 44px; border: 0; background: none; color: var(--acc); font-weight: 600; padding: 0 4px 0 0; display: inline-flex; align-items: center; gap: .3rem; }
+.back svg { width: 18px; height: 18px; }
+
+/* tab bar */
+nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--rule); padding-bottom: env(safe-area-inset-bottom); }
+nav div { width: min(100%, 38rem); margin-inline: auto; display: grid; grid-template-columns: repeat(3, 1fr); }
+nav button { min-height: var(--tabs); border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .8125rem; font-weight: 600; color: var(--mute); }
+nav button svg { width: 24px; height: 24px; }
+nav button[aria-current="page"] { color: var(--acc); }
+.typing nav { display: none; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<!-- Today: say or type, then your days -->
+<main class="screen" id="today">
+  <div class="head">
+    <h1 id="todayName"></h1>
+    <p id="todayDate"></p>
+  </div>
+  <div class="sample"><span>This is Maya's journal, made up so you can try Mindspace.</span><button type="button" class="startover">Start over</button></div>
+  <form class="capture" id="form">
+    <label for="text">What's on your mind?</label>
+    <textarea id="text" autocomplete="off"></textarea>
+    <p class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Tap the microphone on your keyboard to talk, or type.</p>
+    <div class="row">
+      <button class="solid" type="submit" id="save" disabled>Save</button>
+      <span class="got" id="got" role="status" aria-live="polite"></span>
+    </div>
+  </form>
+  <div id="daysList"></div>
+</main>
+
+<!-- Review -->
+<main class="screen" id="review" hidden>
+  <div class="head">
+    <h1>Review</h1>
+    <p>Things that came back, one at a time.</p>
+  </div>
+  <div id="reviewBody"></div>
+</main>
+
+<!-- Voices -->
+<main class="screen" id="voices" hidden>
+  <div class="head">
+    <h1>Voices</h1>
+    <p>The groups you said yes to.</p>
+  </div>
+  <div id="voicesBody"></div>
+</main>
+
+<!-- One voice -->
+<main class="screen" id="voicePage" hidden>
+  <button class="back" type="button" id="backToVoices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Voices</button>
+  <div class="head">
+    <h1 id="voiceName"></h1>
+    <p id="voiceMeta"></p>
+  </div>
+  <ol id="voiceLines"></ol>
+  <div class="row" style="margin-top:22px">
+    <button class="quiet" type="button" id="rename">Change the name</button>
+    <button class="text" type="button" id="unvoice">This isn't one voice</button>
+  </div>
+</main>
+
+<nav aria-label="Mindspace">
+  <div>
+    <button type="button" data-go="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h7M9 14h7M9 18h4"/></svg>Today</button>
+    <button type="button" data-go="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M4 12h16M4 17h10"/><circle cx="18" cy="7" r="2"/><circle cx="18" cy="17" r="2"/></svg>Review</button>
+    <button type="button" data-go="voices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3.2"/><circle cx="16.5" cy="10.5" r="2.5"/><path d="M3.5 19c.8-3 3-4.6 5.5-4.6s4.7 1.6 5.5 4.6M14 15.2c2.6-.6 5 .8 6 3.8"/></svg>Voices</button>
+  </div>
+</nav>
+
+<script>
+(() => {
+  const KEY = 'mindspace.sample.v1';
+  const $ = id => document.getElementById(id);
+  const locale = 'en-GB';
+
+  // ---- Maya's made-up journal, dated back from today ----
+  const ago = (d, h, m) => { const x = new Date(); x.setDate(x.getDate() - d); x.setHours(h, m, 0, 0); return x.toISOString(); };
+  const SAMPLE = [
+    ['m1', 24, 7, 40, 'checked my phone before I was even out of bed.'],
+    ['m2', 24, 18, 5, 'dentist thursday 9:30'],
+    ['m3', 22, 21, 30, 'said yes to covering Jonas\'s shift before he finished asking.'],
+    ['m4', 20, 12, 15, 'lunch by the water. nobody needed anything from me for an hour.'],
+    ['m5', 17, 19, 50, 'picked up my phone four times at dinner. nothing new.'],
+    ['m6', 15, 22, 10, 'agreed to host the book club again. I don\'t even want to.'],
+    ['m7', 13, 8, 0, 'reply to Sara about saturday'],
+    ['m8', 11, 20, 40, 'why did I check again? I knew nothing had come.'],
+    ['m9', 9, 17, 25, 'why is no so hard to say? I hear myself saying yes and it\'s already too late.'],
+    ['m10', 7, 9, 10, 'walked to work without headphones. noticed the trees for once.'],
+    ['m11', 5, 21, 55, 'kept refreshing the group chat on the bus. waiting for what?'],
+    ['m12', 3, 13, 20, 'mum asked if I\'m okay. said "fine" too quickly.'],
+    ['m13', 2, 22, 30, 'offered to drive everyone on sunday. again. tired just thinking about it.'],
+    ['m14', 1, 7, 45, 'slept with the phone in the kitchen. woke up calmer.'],
+  ].map(([id, d, h, m, text]) => ({ id, text, at: ago(d, h, m) }));
+  // What Review would find: lines said fresh on 3+ days, over at least a week.
+  const GROUPS = [
+    { id: 'g1', lines: ['m1', 'm5', 'm8', 'm11'] },
+    { id: 'g2', lines: ['m3', 'm6', 'm9', 'm13'] },
+  ];
+
+  // ---- her state on this phone ----
+  const fresh = () => ({ added: [], answers: {} });   // answers[g] = { yes, name, out: [] }
+  let st;
+  try { st = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch { st = fresh(); }
+  if (!st.added || !st.answers) st = fresh();
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+  const all = () => SAMPLE.concat(st.added).sort((a, b) => a.at.localeCompare(b.at));
+  const byId = id => all().find(l => l.id === id);
+
+  // ---- dates ----
+  const pad = n => String(n).padStart(2, '0');
+  const dayKey = d => { const x = new Date(d); return x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate()); };
+  const time = d => new Date(d).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+  const weekday = d => new Date(d).toLocaleDateString(locale, { weekday: 'long' });
+  const short = d => new Date(d).toLocaleDateString(locale, { day: 'numeric', month: 'long' });
+  function dayName(k) {
+    const y = new Date(); y.setDate(y.getDate() - 1);
+    if (k === dayKey(Date.now())) return 'Today';
+    if (k === dayKey(y)) return 'Yesterday';
+    const [Y, M, D] = k.split('-').map(Number); return weekday(new Date(Y, M - 1, D));
+  }
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  function lineLi(l) {
+    const li = el('li', 'line');
+    li.append(el('span', 'time', time(l.at)), el('span', 'words', l.text));
+    return li;
+  }
+
+  // ---- Today ----
+  function renderToday() {
+    $('todayName').textContent = weekday(Date.now());
+    $('todayDate').textContent = short(Date.now());
+    const groups = new Map();
+    all().slice().reverse().forEach(l => { const k = dayKey(l.at); (groups.get(k) || groups.set(k, []).get(k)).push(l); });
+    const box = $('daysList'); box.replaceChildren();
+    if (!groups.has(dayKey(Date.now()))) {
+      const s = el('section', 'day'); const h = el('h2', null, 'Today'); s.append(h, el('p', 'empty', 'Nothing yet today.')); box.append(s);
+    }
+    groups.forEach((ls, k) => {
+      const s = el('section', 'day');
+      const h = el('h2', null, dayName(k));
+      if (dayName(k) !== 'Today' && dayName(k) !== 'Yesterday') h.append(el('span', null, short(ls[0].at)));
+      const ol = el('ol'); ls.slice().reverse().forEach(l => ol.append(lineLi(l)));
+      s.append(h, ol); box.append(s);
+    });
+  }
+  const text = $('text'), saveBtn = $('save'), got = $('got');
+  text.addEventListener('input', () => { saveBtn.disabled = !text.value.trim(); });
+  text.addEventListener('focus', () => document.body.classList.add('typing'));
+  text.addEventListener('blur', () => document.body.classList.remove('typing'));
+  let gt;
+  $('form').addEventListener('submit', e => {
+    e.preventDefault();
+    const w = text.value.trim(); if (!w) return;
+    st.added.push({ id: 'a' + Date.now().toString(36), text: w, at: new Date().toISOString() }); save();
+    text.value = ''; saveBtn.disabled = true; text.blur();
+    got.textContent = 'Got it'; got.classList.add('on'); clearTimeout(gt); gt = setTimeout(() => got.classList.remove('on'), 2200);
+    renderToday();
+  });
+
+  // ---- Review: one group at a time ----
+  let showing = null;
+  const pending = () => GROUPS.filter(g => !st.answers[g.id]);
+  function renderReview() {
+    const body = $('reviewBody'); body.replaceChildren();
+    const next = pending()[0];
+    if (!next) {
+      const d = el('div', 'done pop');
+      d.append(el('h2', null, 'That\'s everything for now'), el('p', null, 'When something else comes back, it will be here.'));
+      const b = el('button', 'quiet', 'See your voices'); b.type = 'button'; b.addEventListener('click', () => go('voices'));
+      d.append(b); body.append(d); showing = null; return;
+    }
+    showing = { id: next.id, out: [] };
+    const card = el('section', 'group pop'); card.setAttribute('aria-labelledby', 'ask');
+    const lines = next.lines.map(byId);
+    const days = new Set(lines.map(l => dayKey(l.at))).size;
+    card.append(el('p', 'lead', 'You said these on ' + days + ' different days:'));
+    lines.forEach(l => {
+      const q = el('figure', 'quote');
+      const p = el('p', null, l.text);
+      const meta = el('div', 'meta');
+      const t = el('time', null, weekday(l.at) + ' ' + short(l.at)); t.dateTime = l.at;
+      const notThis = el('button', 'text', 'Not this one'); notThis.type = 'button';
+      notThis.addEventListener('click', () => {
+        const out = showing.out.includes(l.id);
+        showing.out = out ? showing.out.filter(x => x !== l.id) : showing.out.concat(l.id);
+        q.classList.toggle('out', !out); notThis.textContent = out ? 'Not this one' : 'Put it back';
+      });
+      meta.append(t, notThis); q.append(p, meta); card.append(q);
+    });
+    const ask = el('h2', 'ask', 'Do these sound like one voice in you?'); ask.id = 'ask';
+    const answer = el('div', 'answer');
+    const yes = el('button', 'solid', 'Yes'); yes.type = 'button';
+    const no = el('button', 'quiet', 'No'); no.type = 'button';
+    answer.append(yes, no);
+    card.append(ask, answer);
+    yes.addEventListener('click', () => {
+      answer.remove();
+      const f = el('form', 'name');
+      f.innerHTML = '<label for="vname">Give it a name, or leave it.</label><input id="vname" autocomplete="off" maxlength="40"><div class="row"><button class="solid" type="submit">Keep it</button></div>';
+      card.append(f); f.querySelector('input').focus();
+      f.addEventListener('submit', e => {
+        e.preventDefault();
+        st.answers[next.id] = { yes: true, name: f.querySelector('input').value.trim(), out: showing.out, at: new Date().toISOString() }; save();
+        openVoice(next.id);
+      });
+    });
+    no.addEventListener('click', () => { st.answers[next.id] = { yes: false, at: new Date().toISOString() }; save(); renderReview(); });
+    body.append(card);
+  }
+
+  // ---- Voices ----
+  const voiceName = g => (st.answers[g] && st.answers[g].name) || 'Unnamed voice';
+  const voiceLines = g => GROUPS.find(x => x.id === g).lines.filter(id => !(st.answers[g].out || []).includes(id)).map(byId);
+  function renderVoices() {
+    const body = $('voicesBody'); body.replaceChildren();
+    const kept = GROUPS.filter(g => st.answers[g.id] && st.answers[g.id].yes);
+    if (!kept.length) {
+      body.append(el('p', 'empty', 'Nothing here yet. When Review shows you lines that sound like one voice and you say yes, that voice is kept here.'));
+      const b = el('button', 'quiet', 'Go to Review'); b.type = 'button'; b.style.marginTop = '14px'; b.addEventListener('click', () => go('review')); body.append(b);
+      return;
+    }
+    kept.forEach(g => {
+      const ls = voiceLines(g.id), last = ls[ls.length - 1];
+      const b = el('button', 'voice'); b.type = 'button';
+      b.append(el('h2', null, voiceName(g.id)), el('p', null, ls.length + ' times · last on ' + weekday(last.at) + ' ' + short(last.at)));
+      b.addEventListener('click', () => openVoice(g.id));
+      body.append(b);
+    });
+  }
+  let openG = null;
+  function openVoice(g) {
+    openG = g;
+    const ls = voiceLines(g);
+    $('voiceName').textContent = voiceName(g);
+    $('voiceMeta').textContent = 'You said these on ' + new Set(ls.map(l => dayKey(l.at))).size + ' days, oldest first.';
+    const ol = $('voiceLines'); ol.replaceChildren();
+    ls.forEach(l => { const li = el('li', 'line'); li.append(el('span', 'time', short(l.at)), el('span', 'words', l.text)); ol.append(li); });
+    go('voicePage');
+  }
+  $('backToVoices').addEventListener('click', () => go('voices'));
+  $('rename').addEventListener('click', () => {
+    const h = $('voiceName');
+    const f = el('form', 'name'); f.innerHTML = '<label for="rn">Its name</label><input id="rn" autocomplete="off" maxlength="40"><div class="row"><button class="solid" type="submit">Save the name</button><button class="text" type="button">Cancel</button></div>';
+    const inp = f.querySelector('input'); inp.value = st.answers[openG].name || '';
+    h.parentElement.after(f); inp.focus();
+    f.querySelector('.text').addEventListener('click', () => f.remove());
+    f.addEventListener('submit', e => { e.preventDefault(); st.answers[openG].name = inp.value.trim(); save(); f.remove(); openVoice(openG); });
+  });
+  $('unvoice').addEventListener('click', () => { st.answers[openG] = { yes: false, at: new Date().toISOString() }; save(); go('voices'); });
+
+  // ---- start over (the sample only) ----
+  document.querySelectorAll('.startover').forEach(b => b.addEventListener('click', () => {
+    st = fresh(); save(); renderToday(); go('today');
+  }));
+
+  // ---- moving between screens ----
+  const screens = ['today', 'review', 'voices', 'voicePage'];
+  function go(name, push = true) {
+    screens.forEach(s => { $(s).hidden = s !== name; });
+    const tab = name === 'voicePage' ? 'voices' : name;
+    document.querySelectorAll('nav button').forEach(b => { if (b.dataset.go === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    if (name === 'today') renderToday();
+    if (name === 'review') renderReview();
+    if (name === 'voices') renderVoices();
+    scrollTo(0, 0);
+    if (push) history.pushState({}, '', name === 'today' ? '#' : '#' + name);
+  }
+  document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
+  addEventListener('popstate', () => {
+    const h = location.hash.slice(1);
+    go(['review', 'voices'].includes(h) ? h : (h === 'voicePage' && openG ? 'voicePage' : 'today'), false);
+  });
+
+  const h0 = location.hash.slice(1);
+  go(['review', 'voices'].includes(h0) ? h0 : 'today', false);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
+})();
+</script>
+</body>
+</html>
