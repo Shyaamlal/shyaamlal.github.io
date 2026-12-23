@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mindspace</title>
+<meta name="description" content="Mindspace, version zero. Your lines are saved only on this phone.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#faf8f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16151b" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mindspace">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #faf8f3;
+  --bg2: #f1ede3;
+  --ink: #2a2722;
+  --mute: #5c564d;
+  --line: #2a272222;
+  --acc: #2c6a64;
+  --acc-ink: #ffffff;
+  --acc-soft: #2c6a6414;
+  --danger: #9b3a2e;
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --ui: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16151b;
+    --bg2: #1f1e25;
+    --ink: #ece7dc;
+    --mute: #b4afbf;
+    --line: #ece7dc26;
+    --acc: #9fd6cc;
+    --acc-ink: #16151b;
+    --acc-soft: #9fd6cc1a;
+    --danger: #f0a596;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 400 1.0625rem/1.6 var(--ui);
+  min-height: 100dvh;
+}
+[hidden] { display: none !important; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--acc); outline-offset: 3px; border-radius: 8px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.wrap {
+  width: min(100%, 36rem); margin-inline: auto;
+  padding: max(16px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+}
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; }
+.brand { font: 600 1.0625rem var(--ui); letter-spacing: .01em; margin: 0; }
+.date { color: var(--mute); font-size: 1rem; margin: 4px 0 0; }
+
+.quiet {
+  min-height: 44px; min-width: 44px; padding: .55rem 1.1rem; border-radius: 999px;
+  border: 1px solid var(--line); background: transparent; font-weight: 600; font-size: 1rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+}
+.quiet:hover { border-color: var(--acc); }
+.quiet svg { width: 18px; height: 18px; flex: none; }
+
+/* Writing: the one main action */
+.write { margin-top: 20px; }
+.write label { display: block; font: 400 clamp(1.75rem, 7vw, 2.25rem)/1.15 var(--serif); margin-bottom: 14px; }
+textarea {
+  display: block; width: 100%; min-height: 8.5rem; resize: none; overflow: hidden;
+  padding: 16px 18px; border-radius: 18px; border: 1px solid var(--line);
+  background: var(--bg2); font: 400 1.1875rem/1.55 var(--serif);
+}
+textarea:focus { outline: none; border-color: var(--acc); box-shadow: 0 0 0 3px var(--acc-soft); }
+.hint { color: var(--mute); font-size: 1rem; margin: 10px 2px 0; }
+.row { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
+.save {
+  min-height: 52px; padding: .75rem 2rem; border: 0; border-radius: 999px;
+  background: var(--acc); color: var(--acc-ink); font-weight: 600; font-size: 1.0625rem;
+}
+.save:disabled { opacity: .45; cursor: default; }
+.gotit { color: var(--acc); font-weight: 600; opacity: 0; transition: opacity .25s; }
+.gotit.on { opacity: 1; }
+
+/* Lines */
+h2 { font: 600 1rem var(--ui); margin: 40px 0 6px; }
+.day h2 { margin-top: 32px; }
+ol { list-style: none; margin: 0; padding: 0; }
+.item { border-top: 1px solid var(--line); }
+.item:last-child { border-bottom: 1px solid var(--line); }
+.line {
+  display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: baseline;
+  width: 100%; text-align: left; background: none; border: 0; padding: 14px 2px; min-height: 52px;
+}
+.time { color: var(--mute); font-size: .9375rem; font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 3.2rem; }
+.words {
+  font: 400 1.1875rem/1.5 var(--serif); white-space: pre-wrap; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.item.open .words { -webkit-line-clamp: unset; display: block; }
+.tools { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 0 16px 0; }
+.tools .del { color: var(--danger); }
+.edit textarea { min-height: 6rem; margin-bottom: 10px; }
+.empty { color: var(--mute); margin: 6px 0 0; }
+mark { background: var(--acc-soft); color: inherit; border-radius: 3px; box-shadow: 0 0 0 2px var(--acc-soft); }
+
+/* Review */
+.lead { color: var(--mute); margin: 8px 0 0; }
+.search { margin-top: 22px; }
+.search input {
+  width: 100%; min-height: 48px; padding: 10px 16px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--bg2); font-size: 1.0625rem;
+}
+.search input:focus { outline: none; border-color: var(--acc); box-shadow: 0 0 0 3px var(--acc-soft); }
+.own { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); display: grid; gap: 14px; }
+.own p { margin: 0; color: var(--mute); }
+.own .row { flex-wrap: wrap; margin: 0; }
+.own .del { color: var(--danger); }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<main class="wrap" id="today">
+  <header>
+    <div>
+      <h1 class="brand">Mindspace</h1>
+      <p class="date" id="date"></p>
+    </div>
+    <button class="quiet" type="button" id="toReview">Review</button>
+  </header>
+
+  <form class="write" id="form">
+    <label for="text">What's on your mind?</label>
+    <textarea id="text" rows="4" autocomplete="off" spellcheck="true"></textarea>
+    <p class="hint" id="hint">Type, or tap the microphone on your keyboard to talk.</p>
+    <div class="row">
+      <button class="save" type="submit" id="save" disabled>Save</button>
+      <span class="gotit" id="gotit" role="status" aria-live="polite"></span>
+    </div>
+  </form>
+
+  <section aria-labelledby="todayH">
+    <h2 id="todayH">Today</h2>
+    <ol id="todayList"></ol>
+    <p class="empty" id="todayEmpty">Nothing yet today.</p>
+  </section>
+</main>
+
+<main class="wrap" id="review" hidden>
+  <header>
+    <h1 class="brand">Review</h1>
+    <button class="quiet" type="button" id="toToday">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Today
+    </button>
+  </header>
+  <p class="lead" id="reviewLead"></p>
+  <div class="search">
+    <label class="vh" for="find">Find a word</label>
+    <input id="find" type="search" placeholder="Find a word" autocomplete="off">
+  </div>
+  <div id="days"></div>
+  <p class="empty" id="reviewEmpty" hidden></p>
+
+  <section class="own" aria-label="Your lines">
+    <p>Your lines are saved only on this phone. Nothing is sent anywhere. Sorting them into groups comes later.</p>
+    <div class="row">
+      <button class="quiet" type="button" id="download">Download all as text</button>
+      <button class="quiet del" type="button" id="wipe">Delete everything</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const KEY = 'mindspace.lines.v1', DRAFT = 'mindspace.draft.v1';
+  const $ = id => document.getElementById(id);
+  const locale = navigator.language || 'en-GB';
+
+  // ---- storage: only this phone ----
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; }
+  }
+  function store(lines) { localStorage.setItem(KEY, JSON.stringify(lines)); }
+  let lines = load();
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+  // ---- dates ----
+  const dayKey = d => { const x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+  const fmtTime = d => new Date(d).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+  const fmtDay = d => new Date(d).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+  function dayName(key) {
+    const today = dayKey(Date.now()), y = new Date(); y.setDate(y.getDate() - 1);
+    if (key === today) return 'Today';
+    if (key === dayKey(y)) return 'Yesterday';
+    const [Y, M, D] = key.split('-').map(Number);
+    const d = new Date(Y, M - 1, D);
+    return d.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+  }
+
+  // ---- writing ----
+  const text = $('text'), save = $('save'), gotit = $('gotit');
+  function grow() { text.style.height = 'auto'; text.style.height = Math.max(text.scrollHeight + 2, 136) + 'px'; }
+  text.value = localStorage.getItem(DRAFT) || '';
+  function onInput() {
+    save.disabled = !text.value.trim();
+    localStorage.setItem(DRAFT, text.value);   // never lose a half-written line
+    grow();
+  }
+  text.addEventListener('input', onInput);
+  text.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $('form').requestSubmit(); } });
+  let gotTimer;
+  $('form').addEventListener('submit', e => {
+    e.preventDefault();
+    const words = text.value.trim();
+    if (!words) return;
+    lines.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text: words, at: new Date().toISOString() });
+    store(lines);
+    text.value = ''; localStorage.removeItem(DRAFT); onInput();
+    gotit.textContent = 'Got it'; gotit.classList.add('on');
+    clearTimeout(gotTimer); gotTimer = setTimeout(() => gotit.classList.remove('on'), 2200);
+    renderToday();
+  });
+
+  // ---- one line, folded; tap to open ----
+  function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function highlight(s, q) {
+    const safe = escapeHtml(s);
+    if (!q) return safe;
+    const re = new RegExp('(' + escapeHtml(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+    return safe.replace(re, '<mark>$1</mark>');
+  }
+  function lineEl(l, q, rerender) {
+    const li = document.createElement('li'); li.className = 'item';
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'line'; btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = '<span class="time">' + fmtTime(l.at) + '</span><span class="words">' + highlight(l.text, q) + '</span>';
+    const tools = document.createElement('div'); tools.className = 'tools'; tools.hidden = true;
+    const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'quiet'; edit.textContent = 'Change';
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'quiet del'; del.textContent = 'Delete';
+    tools.append(edit, del);
+    btn.addEventListener('click', () => {
+      const open = !li.classList.contains('open');
+      li.classList.toggle('open', open); tools.hidden = !open; btn.setAttribute('aria-expanded', String(open));
+    });
+    del.addEventListener('click', () => {
+      if (!confirm('Delete this line? It can\'t be brought back.')) return;
+      lines = lines.filter(x => x.id !== l.id); store(lines); rerender();
+    });
+    edit.addEventListener('click', () => {
+      const box = document.createElement('div'); box.className = 'edit tools';
+      const ta = document.createElement('textarea'); ta.value = l.text; ta.setAttribute('aria-label', 'Change this line');
+      const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'save'; ok.textContent = 'Save change';
+      const no = document.createElement('button'); no.type = 'button'; no.className = 'quiet'; no.textContent = 'Cancel';
+      const r = document.createElement('div'); r.className = 'row'; r.append(ok, no);
+      box.style.display = 'block'; box.append(ta, r);
+      tools.replaceWith(box); ta.focus();
+      no.addEventListener('click', rerender);
+      ok.addEventListener('click', () => {
+        const v = ta.value.trim(); if (!v) return;
+        const x = lines.find(x => x.id === l.id); if (x) { x.text = v; x.changed = new Date().toISOString(); }
+        store(lines); rerender();
+      });
+    });
+    li.append(btn, tools);
+    return li;
+  }
+
+  // ---- Today ----
+  function renderToday() {
+    $('date').textContent = fmtDay(Date.now());
+    const key = dayKey(Date.now());
+    const todays = lines.filter(l => dayKey(l.at) === key).reverse();
+    const list = $('todayList'); list.replaceChildren(...todays.map(l => lineEl(l, '', renderToday)));
+    $('todayEmpty').hidden = todays.length > 0;
+  }
+
+  // ---- Review: every day, newest first ----
+  function renderReview() {
+    const q = $('find').value.trim();
+    const shown = (q ? lines.filter(l => l.text.toLowerCase().includes(q.toLowerCase())) : lines).slice().reverse();
+    const groups = new Map();
+    shown.forEach(l => { const k = dayKey(l.at); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(l); });
+    const days = $('days'); days.replaceChildren();
+    groups.forEach((ls, k) => {
+      const sec = document.createElement('section'); sec.className = 'day';
+      const h = document.createElement('h2'); h.textContent = dayName(k);
+      const ol = document.createElement('ol'); ls.forEach(l => ol.append(lineEl(l, q, renderReview)));
+      sec.append(h, ol); days.append(sec);
+    });
+    const n = lines.length, d = new Set(lines.map(l => dayKey(l.at))).size;
+    $('reviewLead').textContent = n ? (n + (n === 1 ? ' line' : ' lines') + ' over ' + d + (d === 1 ? ' day' : ' days') + ', newest first.') : '';
+    const empty = $('reviewEmpty');
+    empty.hidden = shown.length > 0;
+    empty.textContent = n ? 'No line has "' + q + '" in it.' : 'Nothing here yet. Whatever you save on Today shows up here.';
+  }
+  $('find').addEventListener('input', renderReview);
+
+  // ---- two screens ----
+  function show(name, push = true) {
+    $('today').hidden = name !== 'review' ? false : true;
+    $('review').hidden = name !== 'review';
+    if (name === 'review') renderReview(); else renderToday();
+    if (push) history.pushState({ s: name }, '', name === 'review' ? '#review' : '#');
+    window.scrollTo(0, 0);
+  }
+  $('toReview').addEventListener('click', () => show('review'));
+  $('toToday').addEventListener('click', () => show('today'));
+  addEventListener('popstate', () => show(location.hash === '#review' ? 'review' : 'today', false));
+
+  // ---- your lines are yours ----
+  $('download').addEventListener('click', () => {
+    let out = 'Mindspace, downloaded ' + new Date().toLocaleString(locale) + '\n';
+    let last = '';
+    lines.forEach(l => {
+      const k = dayKey(l.at);
+      if (k !== last) { out += '\n' + fmtDay(l.at) + '\n\n'; last = k; }
+      out += fmtTime(l.at) + '  ' + l.text.replace(/\n/g, '\n       ') + '\n';
+    });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([out], { type: 'text/plain;charset=utf-8' }));
+    a.download = 'mindspace-' + dayKey(Date.now()) + '.txt';
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  });
+  $('wipe').addEventListener('click', () => {
+    if (!lines.length) return;
+    if (!confirm('Delete all ' + lines.length + ' lines from this phone? They can\'t be brought back. You can download them first.')) return;
+    lines = []; store(lines); renderReview();
+  });
+
+  // Coming back to the app on a new day shows the new day.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { lines = load(); location.hash === '#review' ? renderReview() : renderToday(); } });
+
+  onInput();
+  show(location.hash === '#review' ? 'review' : 'today', false);
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {});
+})();
+</script>
+</body>
+</html>
