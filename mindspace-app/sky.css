@@ -1,0 +1,25 @@
+#ms-sky-open { position: fixed; left: calc(20px + env(safe-area-inset-left)); bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 40; display: grid; place-items: center; width: 60px; height: 60px; border: 0; border-radius: 50%; background: #0a0d2c; color: #ffe9a8; box-shadow: 0 4px 14px rgb(0 0 0 / .25), 0 0 0 1px rgb(255 255 255 / .12); cursor: pointer; touch-action: manipulation; }
+#ms-sky-open svg { width: 28px; height: 28px; }
+body:has(.ProseMirror:focus) #ms-sky-open, body:has(dialog[open]) #ms-sky-open { display: none; }
+#ms-sky { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: env(safe-area-inset-top) 0 0; border: 0; background: #0a0d2c; color: #f1efff; font: 500 17px/1.45 InterVariable, system-ui, sans-serif; }
+#ms-sky[open] { display: flex; flex-direction: column; }
+#ms-sky button, #ms-sky input { font: inherit; color: inherit; } #ms-sky button { min-height: 44px; padding: 0 8px; border: 0; background: none; font-weight: 600; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+#ms-sky-open:focus-visible, #ms-sky :focus-visible { outline: 3px solid #ffe9a8; outline-offset: 2px; border-radius: 12px; } #ms-sky h2:focus { outline: none; }
+#ms-sky h2, #ms-sky p { margin: 0; }
+#ms-sky .top { display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 22px; } #ms-sky .top h2 { flex: 1; font-size: 19px; line-height: 1.35; font-weight: 600; }
+#ms-sky .field { position: relative; flex: 1; min-height: 0; overflow: hidden auto; } #ms-sky .space { position: relative; max-width: 560px; margin: 0 auto; }
+#ms-sky svg.joins { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#ms-sky line { stroke: #ffe9a8; stroke-width: 1.6; } #ms-sky line.kept { stroke: #9aa2ff; stroke-width: 1.2; }
+#ms-sky .star { position: absolute; width: 56px; height: 56px; min-height: 0; margin: -28px 0 0 -28px; padding: 0; }
+#ms-sky .star::before { content: ""; position: absolute; inset: 0; margin: auto; width: var(--s); height: var(--s); border-radius: 50%; background: #cfd4ff; box-shadow: 0 0 calc(var(--s) * 1.6) #8f9bff; }
+#ms-sky .star[aria-pressed="true"]::before { transform: scale(1.7); background: #ffe9a8; box-shadow: 0 0 26px 5px #ffcf5c; }
+#ms-sky .month { position: absolute; left: 22px; color: #b9bdf0; font-size: 15px; pointer-events: none; }
+#ms-sky .space .name { position: absolute; z-index: 1; max-width: 70%; padding: 0 10px; border-radius: 22px; background: #0a0d2ccc; color: #c9cdff; font-size: 16px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#ms-sky .say { max-height: 46%; overflow-y: auto; padding: 14px 22px calc(16px + env(safe-area-inset-bottom)); background: #12163d; font-size: 20px; line-height: 1.4; } #ms-sky .say:empty { display: none; }
+#ms-sky small { display: block; color: #b9bdf0; font-size: 15px; } #ms-sky .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; font-size: 17px; }
+#ms-sky button.big { min-height: 52px; padding: 0 22px; border-radius: 26px; background: #ffe9a8; color: #14102e; }
+#ms-sky .read { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 24px calc(24px + env(safe-area-inset-bottom)); }
+#ms-sky .read ol { list-style: none; margin: 0 0 8px 6px; padding: 0; } #ms-sky .read li { position: relative; padding: 0 0 24px 24px; border-left: 1.6px solid #ffe9a8; font-size: 20px; line-height: 1.4; } #ms-sky .read li:last-child { border-color: transparent; }
+#ms-sky .read li::before { content: ""; position: absolute; left: -7px; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: #ffe9a8; box-shadow: 0 0 16px 3px #ffcf5c; }
+#ms-sky input { width: 100%; min-height: 52px; padding: 0 16px; border: 2px solid #b9bdf0; border-radius: 14px; background: none; font-size: 19px; } #ms-sky input::placeholder { color: #b9bdf0; opacity: 1; }
+@media (prefers-reduced-motion: no-preference) { #ms-sky .star::before { transition: transform .4s, background .4s, box-shadow .4s; animation: ms-glow 4s ease-in-out var(--d) infinite alternate; } @keyframes ms-glow { from { opacity: .55; } to { opacity: 1; } } #ms-sky line.now { stroke-dasharray: 900; animation: ms-draw .7s ease-out both; } @keyframes ms-draw { from { stroke-dashoffset: 900; } to { stroke-dashoffset: 0; } } }
