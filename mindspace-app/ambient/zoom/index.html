@@ -7,18 +7,21 @@
 <title>What keeps coming back</title>
 <link rel="stylesheet" href="../try/common.css">
 <style>
-  body { height: 100dvh; overflow: hidden; }
+  body { height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+  main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .top { position: relative; z-index: 2; transition: opacity .6s; }
-  #world { position: absolute; left: 0; right: 0; top: 5.6rem; bottom: calc(7rem + env(safe-area-inset-bottom)); transform-origin: 0 0; will-change: transform; }
-  .c .ring { position: absolute; border-radius: 50%; border: 1.5px solid #aab3ff70; box-shadow: 0 0 18px #8f9bff22; will-change: transform, opacity; pointer-events: none; }
+  #world { position: relative; flex: 1; min-height: 0; margin: .4rem 0; transform-origin: 0 0; will-change: transform; }
+  .c .ring { position: absolute; border-radius: 50%; border: 2px solid #b9c0ffb0; box-shadow: 0 0 18px #8f9bff22; will-change: transform, opacity; pointer-events: none; }
   .c .label { transition: opacity .35s ease; }
+  .c .label > span > * { font-size: inherit; }
+  .c .label small, .c .label .also { font-size: .9em !important; }
   .c .label .also { display: block; margin-top: .1rem; color: var(--soft); font-size: .9375rem; }
   .c.wish .label .also { color: #f3dc9b; }
   .c.fade .label { opacity: 0 !important; }
-  #times { position: absolute; left: 0; right: 0; bottom: calc(.8rem + env(safe-area-inset-bottom)); display: flex; gap: 6px; max-width: 30rem; margin: 0 auto; padding: 0 1rem; transition: opacity .6s; }
+  #times { display: flex; gap: 6px; width: 100%; max-width: 30rem; margin: 0 auto; padding: 0 1rem calc(.8rem + env(safe-area-inset-bottom)); transition: opacity .6s; }
   #times button { flex: 1; min-height: 44px; padding: 0 .3rem; border: 0; border-radius: 22px; background: #141947; color: var(--soft); font-size: .9375rem; font-weight: 600; cursor: pointer; transition: background .4s, color .4s; }
   #times button[aria-pressed="true"] { background: var(--warm); color: #14102e; }
-  .hint { position: absolute; left: 0; right: 0; bottom: calc(4.2rem + env(safe-area-inset-bottom)); margin: 0; text-align: center; color: var(--soft); font-size: .9375rem; transition: opacity .6s; }
+  .hint { margin: 0 1rem .6rem; text-align: center; color: var(--soft); font-size: .9375rem; transition: opacity .6s; }
   #read { position: fixed; inset: 0; z-index: 3; overflow-y: auto; padding: 0 1.4rem calc(2rem + env(safe-area-inset-bottom)); opacity: 0; pointer-events: none; overscroll-behavior: contain; }
   #read.on { pointer-events: auto; }
   #read .head { min-height: 34dvh; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 1.2rem; text-align: center; }
@@ -85,7 +88,7 @@
     const on = C.map((c, i) => c.now.length ? i : -1).filter(i => i >= 0), most = Math.max(...on.map(i => C[i].now.length)), past = Math.max(1, ...C.map(c => c.before.length));
     const unit = Math.min(W, H * .82) / (4 + .5 * on.length) * fit;
     const R = {}, G = {}, P = {};
-    for (const i of on) { R[i] = Math.max(40 * Math.min(1, fit * 1.2), unit * (.75 + .55 * Math.sqrt(C[i].now.length / most))); G[i] = C[i].before.length ? R[i] + 7 + 16 * Math.sqrt(C[i].before.length / past) : 0; }
+    for (const i of on) { R[i] = Math.max(40 * Math.min(1, fit * 1.2), unit * (.75 + .55 * Math.sqrt(C[i].now.length / most))); G[i] = C[i].before.length ? R[i] + 6 : 0; C[i].past = Math.sqrt(C[i].before.length / past); }
     const size = i => Math.max(R[i], G[i]);
     on.slice().sort((a, b) => C[b].now.length - C[a].now.length || a - b).forEach((i, k) => { const a = k * 2.39996, d = k ? 40 + 52 * Math.sqrt(k) : 0; P[i] = [W / 2 + Math.cos(a) * d, H / 2 + Math.sin(a) * d]; });
     const ls = links.filter(l => P[l.i] && P[l.j]);
@@ -103,7 +106,7 @@
   function show(d) {
     days = d; document.querySelectorAll('#times button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.days === d));
     const { on, R, G, P, start } = place(d);
-    document.getElementById('when').textContent = d ? `${NAME[d][0].toUpperCase() + NAME[d].slice(1)}: ${date(start)} to ${date(END)}` : `All ${lines.length} lines, ${date(lines[0][0])} to ${date(END)}`;
+    document.getElementById('when').textContent = d ? `${date(start)} to ${date(END)}` : `All ${lines.length} lines since ${date(lines[0][0])}`;
     C.forEach((c, i) => {
       const vis = on.includes(i); c.b.classList.add('fade'); c.b.tabIndex = vis ? 0 : -1; c.b.setAttribute('aria-hidden', !vis);
       if (vis) {
@@ -115,13 +118,24 @@
     setTimeout(() => C.forEach((c, i) => {
       if (!on.includes(i)) return;
       const also = c.before.length && d === 7 ? months(c.before) : [];
-      c.inner.replaceChildren(el('span', '', c.s.words), el('small', '', times(c.now.length) + (d ? ' ' + NAME[d] : '')));
+      c.inner.replaceChildren(el('span', '', c.s.words), el('small', '', times(c.now.length)));
       if (also.length) c.inner.append(el('span', 'also', also.length > 2 ? `also since ${also[0]}` : `also in ${also.join(' and ')}`));
       Object.assign(c.label.style, { width: 1.64 * R[i] + 'px', height: 2 * R[i] + 'px', left: -.82 * R[i] + 'px', top: -R[i] + 'px' });
+      fitText(c.inner, R[i]);
       c.b.classList.remove('fade');
     }), still || first ? 0 : 380);
     first = false; every(tick);
   }
+
+  // Words in a circle: as large as the phone's text setting asks, but smaller when they wouldn't fit inside it.
+  function fitText(inner, r) {
+    const base = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    inner.querySelectorAll('small, .also').forEach(x => x.hidden = false);
+    for (let px = base; px >= 11; px -= 1) { inner.style.fontSize = px + 'px'; if (inner.offsetHeight <= r * 1.55 && inner.scrollWidth <= r * 1.64 + 1) return; }
+    inner.querySelectorAll('.also').forEach(x => x.hidden = true);
+    if (inner.offsetHeight > r * 1.55) inner.querySelectorAll('small').forEach(x => x.hidden = true);
+  }
+  let resized; addEventListener('resize', () => { clearTimeout(resized); resized = setTimeout(() => { if (at < 0) { first = true; show(days); } }, 250); });
 
   // One loop moves everything, and stops when it has settled.
   const z = spring(0, 26), box = () => ({ left: world.offsetLeft, top: world.offsetTop }); // where the map sits before it moves
@@ -132,7 +146,7 @@
       for (const k of ['x', 'y', 'r', 'g', 'a']) { if (!still) c[k].step(dt); moving ||= c[k].moving(); }
       c.b.style.transform = `translate3d(${c.x.value}px, ${c.y.value}px, 0)`;
       c.disc.style.transform = `scale(${Math.max(0, c.r.value) / DR})`;
-      c.ring.style.transform = `scale(${Math.max(0, c.g.value) / RB})`; c.ring.style.opacity = c.g.value > 1 ? c.a.value : 0;
+      c.ring.style.transform = `scale(${Math.max(0, c.g.value) / RB})`; c.ring.style.opacity = c.g.value > 1 ? c.a.value * (.3 + .7 * (c.past || 0)) : 0;
       c.b.style.opacity = Math.max(0, Math.min(1, c.a.value)) * (at < 0 || C[at] === c ? 1 : 1 - z.value);
       c.b.style.visibility = c.a.value < .01 && c.a.to === 0 ? 'hidden' : '';
     }
