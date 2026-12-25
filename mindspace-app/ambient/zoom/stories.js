@@ -424,6 +424,10 @@ window.MAYA = {
    "Chest tight before the meeting. It went away when the meeting was cancelled."
   ],
   [
+   "2026-12-11",
+   "Need to call the landlord about the heater again."
+  ],
+  [
    "2026-12-12",
    "I let my sister's call ring out. Felt guilty all evening. It was also very quiet, and I liked that."
   ],
@@ -440,12 +444,20 @@ window.MAYA = {
    "Didn't sleep much. Went through that meeting."
   ],
   [
+   "2026-12-15",
+   "Book the dentist before New Year."
+  ],
+  [
    "2026-12-16",
    "Swam before work. The water was 4 degrees and my head went completely quiet."
   ],
   [
    "2026-12-17",
    "Left work at four. Nobody said anything."
+  ],
+  [
+   "2026-12-17",
+   "Buy a present for Ida, and more tape."
   ],
   [
    "2026-12-18",
@@ -460,6 +472,10 @@ window.MAYA = {
    "Awake at three, but only for a bit. Went back to sleep."
   ],
   [
+   "2026-12-20",
+   "Send mum the train times."
+  ],
+  [
    "2026-12-21",
    "Wrapped presents. Too much tape."
   ],
@@ -472,15 +488,44 @@ window.MAYA = {
    "Told my sister I'd call her back tomorrow. She just said okay. My jaw was soft."
   ],
   [
+   "2026-12-22",
+   "Email Martin the report on Monday."
+  ],
+  [
    "2026-12-23",
    "Said no to the extra shift. My hands were shaking a bit after."
   ],
   [
    "2026-12-24",
    "Christmas Eve at mum's. My sister and I washed up together and it was easy."
+  ],
+  [
+   "2026-12-24",
+   "Pick up the parcel from the kiosk."
   ]
  ],
  "stories": [
+  {
+   "words": "before i knew what i thought",
+   "wish": false,
+   "lines": [
+    6,
+    16,
+    24,
+    27,
+    39,
+    56,
+    63,
+    68,
+    77,
+    84,
+    90,
+    92,
+    103,
+    120,
+    123
+   ]
+  },
   {
    "words": "awake at three",
    "wish": false,
@@ -499,27 +544,32 @@ window.MAYA = {
     85,
     95,
     101,
-    109,
-    114
+    110,
+    117
    ]
   },
   {
-   "words": "before i knew what i thought",
+   "words": "my sister called",
    "wish": false,
    "lines": [
-    6,
-    16,
+    2,
+    12,
     24,
-    27,
-    39,
-    56,
-    63,
+    51,
+    60,
     68,
-    77,
+    69,
+    70,
+    71,
+    80,
     84,
-    90,
-    103,
-    116
+    85,
+    94,
+    100,
+    107,
+    115,
+    121,
+    124
    ]
   },
   {
@@ -534,7 +584,8 @@ window.MAYA = {
     43,
     75,
     93,
-    110
+    107,
+    112
    ]
   },
   {
@@ -549,7 +600,21 @@ window.MAYA = {
     65,
     81,
     92,
-    104
+    104,
+    113
+   ]
+  },
+  {
+   "words": "said nothing. again",
+   "wish": false,
+   "lines": [
+    15,
+    37,
+    48,
+    60,
+    73,
+    98,
+    109
    ]
   },
   {
@@ -563,20 +628,23 @@ window.MAYA = {
     72,
     82,
     96,
-    113
+    116
    ]
   },
   {
-   "words": "i didn't say",
+   "words": "at the allotment",
    "wish": false,
    "lines": [
-    15,
-    37,
-    48,
-    60,
-    73,
-    98,
-    108
+    1,
+    5,
+    7,
+    14,
+    22,
+    35,
+    41,
+    47,
+    50,
+    55
    ]
   },
   {
@@ -587,7 +655,8 @@ window.MAYA = {
     28,
     49,
     64,
-    91
+    91,
+    121
    ]
   },
   {
@@ -609,5 +678,13 @@ window.MAYA = {
     105
    ]
   }
+ ],
+ "todos": [
+  106,
+  111,
+  114,
+  118,
+  122,
+  125
  ]
 };

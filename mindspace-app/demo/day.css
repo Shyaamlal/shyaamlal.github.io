@@ -1,0 +1,9 @@
+/* The demo's two additions to the day page: the Review button (where Sky's was) and "See earlier lines" under a finished day. */
+#ms-review-open { position: fixed; left: calc(20px + env(safe-area-inset-left)); bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 40; display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 20px 0 16px; border: 0; border-radius: 28px; background: #0a0d2c; color: #ffe9a8; font: 600 17px/1 system-ui, -apple-system, sans-serif; box-shadow: 0 4px 14px rgb(0 0 0 / .25), 0 0 0 1px rgb(255 255 255 / .12); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+#ms-review-open svg { width: 24px; height: 24px; }
+#ms-earlier { position: fixed; z-index: 30; left: 0; right: 0; padding: 0 20px; pointer-events: none; transition: opacity .4s; }
+#ms-earlier[hidden] { display: none; }
+#ms-earlier button { pointer-events: auto; display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 0 2px; padding: 0 4px; border: 0; background: none; color: #4b4fa8; font: 500 16px/1.25 system-ui, -apple-system, sans-serif; text-align: left; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+#ms-earlier button svg { flex: none; width: 18px; height: 18px; }
+@media (prefers-color-scheme: dark) { #ms-earlier button { color: #b9c0ff; } }
+body:has(.ProseMirror:focus) #ms-review-open, body:has(.ProseMirror:focus) #ms-earlier, body:has(dialog[open]) #ms-review-open { display: none; }
