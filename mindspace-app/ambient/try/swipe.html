@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0d2c">
+<title>Swipe: what keeps coming back</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  body { height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+  #mini { position: relative; flex: none; height: 30dvh; margin-top: .4rem; }
+  #mini .c .label { opacity: 0 !important; }
+  #mini .c { transition: none; }
+  #cards { flex: 1; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+  #cards::-webkit-scrollbar { display: none; }
+  .card { flex: none; width: 100%; scroll-snap-align: center; scroll-snap-stop: always; overflow-y: auto; padding: 1rem 1.4rem calc(2rem + env(safe-area-inset-bottom)); overscroll-behavior-y: contain; }
+  .card h2 { margin: 0; font-size: 1.6rem; line-height: 1.2; }
+  .card .span { margin: .15rem 0 1.3rem; color: var(--soft); }
+  .card.first p { font-size: 1.1875rem; }
+  .dots { flex: none; display: flex; justify-content: center; gap: 8px; padding: .4rem 0 calc(.4rem + env(safe-area-inset-bottom)); }
+  .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--soft); opacity: .35; }
+</style>
+</head>
+<body>
+<div class="top"><h1>What keeps coming back</h1></div>
+<div id="mini" aria-hidden="true"></div>
+<div id="cards"></div>
+<div class="dots" id="dots" aria-hidden="true"></div>
+<script src="../stories.js"></script>
+<script src="common.js"></script>
+<script>
+(() => {
+  // Swipe: one story per screen, biggest first. The phone's own scrolling does the moving, so it feels like every other app.
+  // The small map above follows the finger: the story under it lights up as it comes into view.
+  const { stories, lines, layout, drawMap, every, readList, span, el } = MS;
+  const mini = document.getElementById('mini'), cards = document.getElementById('cards'), dots = document.getElementById('dots');
+  const { R, P } = layout(mini.clientWidth, mini.clientHeight, 1.05), { cs, ls } = drawMap(mini, R, P, i => go(order.indexOf(i) + 1));
+  cs.forEach(c => { c.grow(1); c.el.tabIndex = -1; }); ls.forEach(l => l.el.style.opacity = l.full);
+  const order = stories.map((_, i) => i).sort((a, b) => stories[b].lines.length - stories[a].lines.length);
+
+  const first = el('section', 'card first');
+  first.append(el('p', '', `Maya wrote ${lines.length} lines from October to December. These ${stories.length} things kept coming back.`), el('p', '', 'Swipe to read each one.'), el('p', 'note', 'Maya and her lines are made up. Claude found the stories.'));
+  cards.append(first);
+  order.forEach(i => {
+    const c = el('section', 'card'); c.setAttribute('aria-label', stories[i].words);
+    c.append(el('h2', '', stories[i].words), el('p', 'span', span(i)), readList(i));
+    const n = el('div', 'notice'), id = 'n' + i, lab = el('label', '', 'What do you notice?'), t = el('textarea'); lab.htmlFor = t.id = id; t.placeholder = 'Only if you want to.'; n.append(lab, t); c.append(n);
+    cards.append(c);
+  });
+  for (let k = 0; k <= order.length; k++) dots.append(el('i'));
+  const go = k => cards.scrollTo({ left: k * cards.clientWidth, behavior: 'smooth' });
+
+  // Read the scroll position each frame and light the map to match. Nothing jumps: it is the finger's own position.
+  let last = -1;
+  const tick = () => {
+    const pos = cards.scrollLeft / cards.clientWidth;
+    if (pos !== last) {
+      last = pos;
+      order.forEach((i, k) => { const d = Math.min(1, Math.abs(pos - (k + 1))); const f = Math.min(1, pos); cs[i].el.style.opacity = (1 - f) + f * (1 - .7 * d); cs[i].shine(Math.max(0, 1 - d * 1.5) * .9); cs[i].grow(1 + .08 * Math.max(0, 1 - d)); });
+      [...dots.children].forEach((d, k) => d.style.opacity = .35 + .65 * Math.max(0, 1 - Math.abs(pos - k)));
+    }
+    return false;
+  };
+  every(tick); cards.addEventListener('scroll', () => every(tick), { passive: true });
+})();
+</script>
+</body>
+</html>

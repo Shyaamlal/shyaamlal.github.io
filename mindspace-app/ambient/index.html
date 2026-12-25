@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0d2c">
+<title>Mindspace: what keeps coming back</title>
+<style>
+  :root { --bg: #0a0d2c; --ink: #f1efff; --soft: #c3c7f2; --dot: #23285e; --glow: #8f9bff; --warm: #ffe9a8; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 500 1.0625rem/1.45 system-ui, -apple-system, sans-serif; -webkit-text-size-adjust: 100%; }
+  main { max-width: 35rem; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; padding: calc(1rem + env(safe-area-inset-top)) 0 calc(1rem + env(safe-area-inset-bottom)); }
+  header { padding: 0 1.4rem; }
+  h1 { margin: 0; font-size: 1.25rem; font-weight: 650; }
+  .when { margin: .1rem 0 0; color: var(--soft); min-height: 1.5em; }
+  #map { position: relative; flex: 1; min-height: 26rem; }
+  #map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .story { position: absolute; display: grid; place-items: center; padding: .4rem; border: 0; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #2e3477, var(--dot)); color: var(--ink); box-shadow: 0 0 28px #8f9bff55; font: inherit; font-size: 1rem; line-height: 1.2; text-align: center; cursor: pointer; transform: translate(-50%, -50%) scale(var(--k, 0)); transition: transform .5s cubic-bezier(.3, 1.4, .5, 1), box-shadow .4s; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .story.wish { background: none; box-shadow: inset 0 0 0 2px var(--warm), 0 0 22px #ffcf5c44; color: var(--warm); }
+  .story.pulse { box-shadow: 0 0 46px 6px #aab3ff99; }
+  .story.wish.pulse { box-shadow: inset 0 0 0 2px var(--warm), 0 0 40px 6px #ffcf5c88; }
+  .story span { display: block; }
+  .story small { display: block; margin-top: .2rem; color: var(--soft); font-size: .9375rem; opacity: 0; transition: opacity 1s; }
+  .story.wish small { color: #f3dc9b; }
+  .done .story small { opacity: 1; }
+  .story > div { max-width: 82%; }
+  .done .story.still > div { animation: breathe 7s ease-in-out infinite; animation-delay: var(--d); }
+  @keyframes breathe { 50% { transform: scale(1.04); } }
+  .speck { position: absolute; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #cfd4ff; opacity: .8; transition: opacity 2.5s, transform 2.5s; }
+  .speck.gone { opacity: 0; transform: scale(.3); }
+  line { stroke: #aab3ff; stroke-linecap: round; opacity: 0; transition: opacity 2s; }
+  .done line { opacity: var(--o); }
+  footer { padding: 0 1.4rem; color: var(--soft); }
+  footer p { margin: .6rem 0; font-size: .9375rem; }
+  .hint { color: var(--ink); font-size: 1.0625rem; opacity: 0; transition: opacity 1.2s; }
+  .done .hint { opacity: 1; }
+  button.plain { min-height: 44px; padding: 0 .2rem; border: 0; background: none; color: var(--warm); font: inherit; font-weight: 600; cursor: pointer; }
+  /* reading one story */
+  #read { position: fixed; inset: 0; z-index: 5; overflow-y: auto; background: var(--bg); padding: calc(.5rem + env(safe-area-inset-top)) 0 calc(2rem + env(safe-area-inset-bottom)); opacity: 0; transform: translateY(2rem); transition: opacity .35s, transform .35s; }
+  #read.open { opacity: 1; transform: none; }
+  #read[hidden] { display: none; }
+  #read > div { max-width: 35rem; margin: 0 auto; padding: 0 1.4rem; }
+  #read h2 { margin: .6rem 0 .1rem; font-size: 1.6rem; line-height: 1.2; font-weight: 650; }
+  #read .count { margin: 0 0 1.4rem; color: var(--soft); }
+  #read ol { margin: 0; padding: 0 0 0 1.1rem; list-style: none; border-left: 2px solid #2e3477; }
+  #read li { position: relative; margin: 0 0 1.3rem; padding-left: .3rem; font-size: 1.1875rem; line-height: 1.4; opacity: 0; transform: translateY(.5rem); transition: opacity .7s, transform .7s; }
+  #read li.in { opacity: 1; transform: none; }
+  #read li::before { content: ""; position: absolute; left: -1.62rem; top: .45rem; width: .7rem; height: .7rem; border-radius: 50%; background: #aab3ff; box-shadow: 0 0 12px 2px #8f9bff; }
+  #read li small { display: block; color: var(--soft); font-size: .9375rem; }
+  #read li.gap { margin-top: -.6rem; padding-left: .3rem; color: var(--soft); font-size: .9375rem; font-style: italic; }
+  #read li.gap::before { display: none; }
+  .notice { margin-top: 2rem; opacity: 0; transition: opacity 1.5s; }
+  .notice.in { opacity: 1; }
+  .notice label { display: block; margin-bottom: .5rem; font-size: 1.1875rem; }
+  .notice textarea { width: 100%; min-height: 6rem; padding: .8rem 1rem; border: 2px solid #b9bdf0; border-radius: 14px; background: none; color: var(--ink); font: inherit; font-size: 1.0625rem; resize: vertical; }
+  .notice .row { display: flex; gap: 1rem; align-items: center; margin-top: .6rem; }
+  button.big { min-height: 48px; padding: 0 1.4rem; border: 0; border-radius: 24px; background: var(--warm); color: #14102e; font: inherit; font-weight: 650; cursor: pointer; }
+  .saved { color: var(--soft); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<main id="page">
+  <header>
+    <h1>What keeps coming back</h1>
+    <p class="when" id="when">&nbsp;</p>
+  </header>
+  <div id="map"><svg aria-hidden="true"></svg></div>
+  <footer>
+    <p class="hint">Touch one to read it.</p>
+    <p>This is Maya's journal from October to December. Maya and her lines are made up for this demo. Claude read her 60 lines and found these stories. Nobody picked them by hand.</p>
+    <button type="button" class="plain" id="again">Play the three months again</button>
+  </footer>
+</main>
+<section id="read" hidden aria-modal="true" role="dialog" aria-labelledby="read-title"><div>
+  <button type="button" class="plain" id="back">‹ Back</button>
+  <h2 id="read-title"></h2>
+  <p class="count" id="read-count"></p>
+  <ol id="read-lines"></ol>
+  <div class="notice" id="notice">
+    <label for="notice-text">What do you notice?</label>
+    <textarea id="notice-text" placeholder="Only if you want to."></textarea>
+    <div class="row"><button type="button" class="big" id="save">Save</button><span class="saved" id="saved" aria-live="polite"></span></div>
+  </div>
+</div></section>
+<script src="stories.js"></script>
+<script>
+(() => {
+  const { lines, stories } = window.MAYA;
+  const $ = id => document.getElementById(id);
+  const map = $('map'), svg = map.querySelector('svg'), page = $('page');
+  const NS = 'http://www.w3.org/2000/svg', KEEP = 'mindspace.ambient.notice.v1';
+  const date = (d, year) => new Date(d + 'T12:00').toLocaleDateString('en-GB', year ? { day: 'numeric', month: 'long', year: 'numeric' } : { day: 'numeric', month: 'long' });
+  const month = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { month: 'long' });
+  const daysApart = (a, b) => Math.round(Math.abs(new Date(b) - new Date(a)) / 864e5);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Which stories come up together: they share a line, or two of their lines are on the same day or the day after.
+  const links = [];
+  stories.forEach((a, i) => stories.forEach((b, j) => {
+    if (j <= i) return;
+    let s = 0;
+    for (const x of a.lines) for (const y of b.lines) if (x === y || daysApart(lines[x - 1][0], lines[y - 1][0]) <= 1) s++;
+    if (s) links.push({ i, j, s });
+  }));
+
+  // Size by how many times; place them so they don't overlap, and stories that come up together sit closer.
+  let W, H, R, P;
+  function layout() {
+    W = map.clientWidth; H = map.clientHeight;
+    const most = Math.max(...stories.map(s => s.lines.length)), unit = Math.min(W, H * .8) / 7.2;
+    R = stories.map(s => unit * (.75 + .55 * Math.sqrt(s.lines.length / most)));
+    const order = stories.map((_, i) => i).sort((a, b) => stories[b].lines.length - stories[a].lines.length);
+    P = stories.map(() => [W / 2, H / 2]);
+    order.forEach((i, k) => { const a = k * 2.39996, d = k ? 40 + 26 * Math.sqrt(k) * 2 : 0; P[i] = [W / 2 + Math.cos(a) * d, H / 2 + Math.sin(a) * d]; });
+    for (let step = 0; step < 400; step++) {
+      for (const { i, j, s } of links) {
+        const dx = P[j][0] - P[i][0], dy = P[j][1] - P[i][1], d = Math.hypot(dx, dy) || 1, want = R[i] + R[j] + 14, f = (d - want) * .004 * Math.min(s, 4);
+        if (d > want) { P[i][0] += dx / d * f; P[i][1] += dy / d * f; P[j][0] -= dx / d * f; P[j][1] -= dy / d * f; }
+      }
+      for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+        const dx = P[j][0] - P[i][0], dy = P[j][1] - P[i][1], d = Math.hypot(dx, dy) || .1, want = R[i] + R[j] + 16;
+        if (d < want) { const f = (want - d) / 2; P[i][0] -= dx / d * f; P[i][1] -= dy / d * f; P[j][0] += dx / d * f; P[j][1] += dy / d * f; }
+      }
+      P.forEach((p, i) => { if (step < 360) { p[0] += (W / 2 - p[0]) * .01; p[1] += (H / 2 - p[1]) * .01; } p[0] = Math.max(R[i] + 6, Math.min(W - R[i] - 6, p[0])); p[1] = Math.max(R[i] + 6, Math.min(H - R[i] - 6, p[1])); });
+    }
+  }
+
+  // Draw: the lines between stories, then the stories themselves.
+  let els = [];
+  function draw() {
+    layout();
+    svg.replaceChildren(); map.querySelectorAll('.story,.speck').forEach(x => x.remove());
+    const top = Math.max(...links.map(l => l.s), 1);
+    for (const { i, j, s } of links) {
+      const l = document.createElementNS(NS, 'line');
+      const dx = P[j][0] - P[i][0], dy = P[j][1] - P[i][1], d = Math.hypot(dx, dy) || 1; // from edge to edge, never through a circle
+      l.setAttribute('x1', P[i][0] + dx / d * R[i]); l.setAttribute('y1', P[i][1] + dy / d * R[i]); l.setAttribute('x2', P[j][0] - dx / d * R[j]); l.setAttribute('y2', P[j][1] - dy / d * R[j]);
+      l.setAttribute('stroke-width', 1 + 2.5 * s / top); l.style.setProperty('--o', (.15 + .45 * s / top).toFixed(2));
+      svg.append(l);
+    }
+    els = stories.map((s, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'story' + (s.wish ? ' wish' : '');
+      Object.assign(b.style, { left: P[i][0] + 'px', top: P[i][1] + 'px', width: 2 * R[i] + 'px', height: 2 * R[i] + 'px' });
+      b.style.setProperty('--d', (-i * 1.3) + 's');
+      b.innerHTML = '<div><span></span><small></small></div>';
+      b.querySelector('span').textContent = s.words;
+      b.querySelector('small').textContent = s.lines.length + ' times';
+      b.onclick = () => openStory(i);
+      map.append(b); return b;
+    });
+  }
+
+  // The three months play by once: each line lands in its story, which grows. Lines in no story flicker and fade.
+  let timer;
+  function play() {
+    clearTimeout(timer); page.classList.remove('done'); draw();
+    const seen = stories.map(() => 0), most = Math.max(...stories.map(s => s.lines.length));
+    const grow = i => els[i].style.setProperty('--k', (.45 + .55 * seen[i] / stories[i].lines.length).toFixed(3));
+    const end = () => { stories.forEach((s, i) => { seen[i] = s.lines.length; grow(i); els[i].classList.add('still'); }); $('when').textContent = `${lines.length} lines, ${date(lines[0][0])} to ${date(lines.at(-1)[0])}`; page.classList.add('done'); };
+    if (still) return end();
+    let n = 0;
+    const tick = () => {
+      if (n >= lines.length) return void (timer = setTimeout(end, 600));
+      const [d] = lines[n]; n++;
+      $('when').textContent = month(d);
+      const hit = stories.map((s, i) => s.lines.includes(n) ? i : -1).filter(i => i >= 0);
+      if (!hit.length) {
+        const sp = document.createElement('i'); sp.className = 'speck';
+        sp.style.left = (20 + Math.random() * (W - 40)) + 'px'; sp.style.top = (20 + Math.random() * (H - 40)) + 'px';
+        map.append(sp); requestAnimationFrame(() => requestAnimationFrame(() => sp.classList.add('gone'))); setTimeout(() => sp.remove(), 2700);
+      }
+      for (const i of hit) { seen[i]++; grow(i); els[i].classList.add('pulse'); setTimeout(() => els[i].classList.remove('pulse'), 350); }
+      timer = setTimeout(tick, 230);
+    };
+    timer = setTimeout(tick, 900);
+  }
+
+  // Reading one story: its lines arrive oldest first, with the time between them. Then a pause, then a question she can leave.
+  let reading = [];
+  function openStory(i) {
+    const s = stories[i], ls = s.lines.map(n => lines[n - 1]);
+    $('read-title').textContent = s.words;
+    $('read-count').textContent = `${ls.length} times, from ${date(ls[0][0])} to ${date(ls.at(-1)[0])}`;
+    const ol = $('read-lines'); ol.replaceChildren();
+    ls.forEach(([d, w], k) => {
+      if (k) { const g = daysApart(ls[k - 1][0], d); if (g >= 7) { const gap = document.createElement('li'); gap.className = 'gap'; gap.textContent = `${Math.round(g / 7)} ${Math.round(g / 7) === 1 ? 'week' : 'weeks'} later`; ol.append(gap); } }
+      const li = document.createElement('li'); li.innerHTML = '<small></small>'; li.firstChild.textContent = date(d); li.append(w); ol.append(li);
+    });
+    $('notice').classList.remove('in'); $('notice-text').value = ''; $('saved').textContent = '';
+    $('notice').dataset.story = s.words;
+    const read = $('read'); read.hidden = false; read.scrollTop = 0;
+    requestAnimationFrame(() => requestAnimationFrame(() => read.classList.add('open')));
+    reading.forEach(clearTimeout); reading = [];
+    [...ol.children].forEach((li, k) => reading.push(setTimeout(() => li.classList.add('in'), still ? 0 : 500 + k * 650)));
+    reading.push(setTimeout(() => $('notice').classList.add('in'), still ? 0 : 500 + ol.children.length * 650 + 2500));
+    $('back').focus({ preventScroll: true });
+  }
+  function close() { reading.forEach(clearTimeout); const read = $('read'); read.classList.remove('open'); setTimeout(() => { read.hidden = true; }, 350); }
+  $('back').onclick = close;
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !$('read').hidden) close(); });
+  $('save').onclick = () => {
+    const words = $('notice-text').value.trim(); if (!words) return;
+    let kept = []; try { kept = JSON.parse(localStorage.getItem(KEEP)) || []; } catch {}
+    kept.push({ day: new Date().toISOString().slice(0, 10), story: $('notice').dataset.story, words });
+    try { localStorage.setItem(KEEP, JSON.stringify(kept)); $('saved').textContent = 'Saved on this phone only.'; } catch { $('saved').textContent = "Couldn't save on this phone."; }
+  };
+  $('again').onclick = play;
+  let w = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - w) > 40) { w = innerWidth; page.classList.contains('done') ? (draw(), stories.forEach((s, i) => { els[i].style.setProperty('--k', 1); els[i].classList.add('still'); })) : play(); } });
+  play();
+})();
+</script>
+</body>
+</html>

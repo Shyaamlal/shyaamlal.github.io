@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0d2c">
+<title>Tide: what keeps coming back</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  body { height: 100dvh; overflow: hidden; }
+  #map { position: absolute; inset: 0; top: 5.5rem; bottom: 4.5rem; will-change: transform; }
+  .c { transition: opacity .9s ease; }
+  .dim .c { opacity: .28; } .dim .c.near { opacity: .6; } .dim .c.on { opacity: 1; }
+  .speck { position: absolute; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #cfd4ff; opacity: 0; transition: opacity 1.2s ease-out, transform 3.2s cubic-bezier(.2, .7, .3, 1); will-change: transform, opacity; }
+  .foot { position: absolute; left: 0; right: 0; bottom: calc(.8rem + env(safe-area-inset-bottom)); text-align: center; color: var(--soft); transition: opacity 1.2s; }
+  .when { transition: opacity .5s; }
+  #sheet { position: fixed; left: 0; right: 0; bottom: 0; height: 64dvh; max-width: 36rem; margin: 0 auto; border-radius: 22px 22px 0 0; background: #141947; box-shadow: 0 -10px 40px #0008; transform: translate3d(0, 105%, 0); will-change: transform; display: flex; flex-direction: column; }
+  #sheet .grip { flex: none; height: 2.2rem; display: grid; place-items: center; touch-action: none; cursor: grab; }
+  #sheet .grip::before { content: ""; width: 2.6rem; height: 5px; border-radius: 3px; background: #6d73b8; }
+  #sheet .in { flex: 1; overflow-y: auto; padding: 0 1.4rem calc(1.5rem + env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  #sheet h2 { margin: 0; font-size: 1.5rem; line-height: 1.2; }
+  #sheet .span { margin: .1rem 0 1.2rem; color: var(--soft); }
+  #sheet ol.lines li { opacity: 0; transition: opacity 1.1s ease-out; } #sheet ol.lines li.in { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="top"><h1>What keeps coming back</h1><p class="when" id="when">&nbsp;</p></div>
+<div id="map"></div>
+<p class="foot" id="foot" style="opacity:0">Touch one to read it.</p>
+<section id="sheet" role="dialog" aria-modal="false" aria-labelledby="sheet-title">
+  <div class="grip" id="grip" aria-hidden="true"></div>
+  <div class="in" id="sheet-in">
+    <h2 id="sheet-title"></h2><p class="span" id="sheet-span"></p><div id="sheet-lines"></div>
+    <div class="notice"><label for="t">What do you notice?</label><textarea id="t" placeholder="Only if you want to."></textarea></div>
+    <button type="button" class="back" id="close">Close</button>
+  </div>
+</section>
+<script src="../stories.js"></script>
+<script src="common.js"></script>
+<script>
+(() => {
+  // Tide: the three months come in like a tide. Sizes ease, never pop; a line arrives as a soft light. Reading slides up from below and the map stays in sight.
+  const { lines, stories, links, layout, drawMap, spring, every, readList, span, month, still, el } = MS;
+  const map = document.getElementById('map'), when = document.getElementById('when');
+  const W = map.clientWidth, H = map.clientHeight, { R, P } = layout(W, H), { cs, ls } = drawMap(map, R, P, open);
+  const size = cs.map(() => spring(0, 9)), light = cs.map(() => spring(0, 6)), wire = ls.map(() => spring(0, 3)), seen = cs.map(() => 0);
+  const SECONDS = 16, start = performance.now() + 700; let n = 0, label = '', skipped = false;
+
+  let skip = still; map.addEventListener('pointerdown', () => { if (n < lines.length) skip = skipped = true; }, true); // a touch during the play-by goes straight to the end
+  every(dt => {
+    const t = (performance.now() - start) / 1000;
+    while (n < lines.length && (skip || t >= n / lines.length * SECONDS)) {
+      const hit = stories.map((s, i) => s.lines.includes(n + 1) ? i : -1).filter(i => i >= 0);
+      for (const i of hit) { seen[i]++; size[i].to = .42 + .58 * seen[i] / stories[i].lines.length; light[i].value = Math.max(light[i].value, .9); light[i].to = 0; }
+      ls.forEach((l, k) => { if (seen[l.i] && seen[l.j]) wire[k].to = l.full * Math.min(1, (seen[l.i] + seen[l.j]) / 8); });
+      if (!hit.length && !skip) speck();
+      const m = month(lines[n][0]); if (m !== label) { label = m; when.style.opacity = 0; setTimeout(() => { when.textContent = m; when.style.opacity = 1; }, 250); }
+      n++;
+    }
+    let moving = n < lines.length;
+    cs.forEach((c, i) => { c.grow(still ? size[i].to : size[i].step(dt)); c.shine(still ? 0 : light[i].step(dt)); moving ||= size[i].moving() || light[i].moving(); });
+    ls.forEach((l, k) => { l.el.style.opacity = still ? wire[k].to : wire[k].step(dt); moving ||= wire[k].moving(); });
+    if (!moving) { when.textContent = `${lines.length} lines, October to December`; document.getElementById('foot').style.opacity = 1; return false; }
+  });
+  function speck() {
+    const s = el('i', 'speck'), x = 30 + Math.random() * (W - 60), y = 30 + Math.random() * (H - 60);
+    s.style.transform = `translate3d(${x}px, ${y}px, 0)`; map.append(s);
+    requestAnimationFrame(() => requestAnimationFrame(() => { s.style.opacity = .7; s.style.transform = `translate3d(${x}px, ${y - 40}px, 0) scale(.4)`; setTimeout(() => s.style.opacity = 0, 900); }));
+    setTimeout(() => s.remove(), 3400);
+  }
+
+  // The sheet follows the finger, and settles with a spring when let go.
+  const sheet = document.getElementById('sheet'), inner = document.getElementById('sheet-in'), grip = document.getElementById('grip');
+  const pos = spring(1.05, 70), shift = spring(0, 30); let reading = -1, timers = [];
+  function paint() { sheet.style.transform = `translate3d(0, ${pos.value * 100}%, 0)`; map.style.transform = `translate3d(0, ${shift.value}px, 0)`; }
+  function settle() { every(dt => { pos.step(dt); shift.step(dt); paint(); return pos.moving() || shift.moving(); }); }
+  function open(i) {
+    if (skipped) return void (skipped = false);
+    reading = i; document.body.classList.add('dim');
+    cs.forEach((c, k) => { c.el.classList.toggle('on', k === i); c.el.classList.toggle('near', links.some(l => (l.i === i && l.j === k) || (l.j === i && l.i === k))); });
+    document.getElementById('sheet-title').textContent = stories[i].words; document.getElementById('sheet-span').textContent = span(i);
+    const box = document.getElementById('sheet-lines'); box.replaceChildren(readList(i)); inner.scrollTop = 0; document.getElementById('t').value = '';
+    timers.forEach(clearTimeout); timers = [setTimeout(() => box.querySelectorAll('li').forEach(li => li.classList.add('in')), still ? 0 : 200)];
+    const top = map.getBoundingClientRect().top, want = innerHeight * .36 / 2; shift.to = Math.min(0, want - (top + P[i][1]));
+    pos.to = 0; settle();
+  }
+  function close() { reading = -1; document.body.classList.remove('dim'); pos.to = 1.05; shift.to = 0; settle(); }
+  document.getElementById('close').onclick = close;
+  let drag = null;
+  grip.addEventListener('pointerdown', e => { drag = { y: e.clientY, at: pos.value, t: e.timeStamp, last: e.clientY }; grip.setPointerCapture(e.pointerId); });
+  grip.addEventListener('pointermove', e => { if (!drag) return; pos.to = pos.value = Math.max(0, drag.at + (e.clientY - drag.y) / sheet.offsetHeight); pos.v = 0; drag.v = (e.clientY - drag.last) / Math.max(1, e.timeStamp - drag.t); drag.last = e.clientY; drag.t = e.timeStamp; paint(); });
+  grip.addEventListener('pointerup', () => { if (!drag) return; const fast = (drag.v || 0) > .5; drag = null; pos.value > .3 || fast ? close() : (pos.to = 0, settle()); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && reading >= 0) close(); });
+  paint();
+})();
+</script>
+</body>
+</html>

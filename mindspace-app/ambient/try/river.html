@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0d2c">
+<title>River: what keeps coming back</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  #sky { position: sticky; top: 0; z-index: 2; height: 44dvh; background: linear-gradient(var(--bg) 88%, #0a0d2c00); padding-top: env(safe-area-inset-top); }
+  #sky .top { padding-top: .8rem; }
+  #map { position: absolute; left: 0; right: 0; top: 4.4rem; bottom: .6rem; }
+  #river { padding: 1rem 1.4rem 60dvh; max-width: 36rem; margin: 0 auto; }
+  #river h3 { margin: 1.6rem 0 .8rem; color: var(--soft); font-size: .9375rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  #river p { margin: 0 0 1.1rem; font-size: 1.125rem; line-height: 1.4; transition: opacity .7s ease, color .7s ease; }
+  #river p small { display: block; color: var(--soft); font-size: .9375rem; }
+  #river p.plain { opacity: .62; }
+  #map .c .label { transition: opacity .4s; }
+  #map .c .label small { display: none; }
+  .one #river p { opacity: .18; } .one #river p.on { opacity: 1; color: #fff; }
+  #river .end { opacity: 1 !important; color: var(--soft); }
+  #all { position: fixed; z-index: 3; left: 50%; bottom: calc(1rem + env(safe-area-inset-bottom)); transform: translateX(-50%); min-height: 44px; padding: 0 1.2rem; border: 0; border-radius: 22px; background: var(--warm); color: #14102e; font-weight: 650; opacity: 0; pointer-events: none; transition: opacity .5s; }
+  .one #all { opacity: 1; pointer-events: auto; }
+</style>
+</head>
+<body>
+<div id="sky"><div class="top"><h1>What keeps coming back</h1><p id="when">Scroll down through Maya's three months.</p></div><div id="map"></div></div>
+<div id="river"></div>
+<button type="button" id="all">Show all lines</button>
+<script src="../stories.js"></script>
+<script src="common.js"></script>
+<script>
+(() => {
+  // River: nothing plays by itself. She scrolls through the three months at her own pace, and each story grows as she passes its lines.
+  // Scrolling back takes them back. Touching a story lights its lines in the river and dims the rest, in place.
+  const { lines, stories, layout, drawMap, spring, every, date, month, still, el } = MS;
+  const map = document.getElementById('map'), river = document.getElementById('river'), when = document.getElementById('when');
+  const { R, P } = layout(map.clientWidth, map.clientHeight, .95), { cs, ls } = drawMap(map, R, P, focus);
+  const size = cs.map(() => spring(0, 14)), light = cs.map(() => spring(0, 2.5)), ps = [];
+  let m = '';
+  lines.forEach(([d, w], k) => {
+    if (month(d) !== m) { m = month(d); river.append(el('h3', '', m)); }
+    const p = el('p', stories.some(s => s.lines.includes(k + 1)) ? '' : 'plain'); p.append(el('small', '', date(d)), w); river.append(p); ps.push(p);
+  });
+  river.append(el('p', 'end', `That's all ${lines.length} lines. Touch a story above to see only its lines. Maya and her lines are made up; Claude found the stories.`));
+
+  // How far she has read: the lines that have gone up past the middle of the screen.
+  let passed = -1, focused = false, at = -1;
+  function read() {
+    if (focused) return;
+    const mid = innerHeight * .62; let n = 0;
+    while (n < ps.length && ps[n].getBoundingClientRect().top < mid) n++;
+    if (n === passed) return; const before = passed; passed = n;
+    stories.forEach((s, i) => {
+      const seen = s.lines.filter(x => x <= n).length; size[i].to = seen ? .38 + .62 * seen / s.lines.length : 0;
+      if (n > before && s.lines.some(x => x > before && x <= n)) { light[i].value = Math.max(light[i].value, .9); light[i].to = 0; }
+    });
+    when.textContent = n === 0 ? "Scroll down through Maya's three months." : n >= ps.length ? `${lines.length} lines, October to December` : date(lines[n - 1][0]);
+    every(tick);
+  }
+  const tick = dt => {
+    let moving = false;
+    cs.forEach((c, i) => { c.grow(still ? size[i].to : size[i].step(dt)); const l = still ? 0 : light[i].step(dt); c.shine(l); c.label.style.opacity = focused ? (i === at ? 1 : 0) : Math.min(1, l * 1.6); moving ||= size[i].moving() || light[i].moving(); });
+    ls.forEach(l => { l.el.style.opacity = l.full * Math.min(size[l.i].value, size[l.j].value); });
+    return !still && moving;
+  };
+  addEventListener('scroll', read, { passive: true }); read();
+
+  function focus(i) {
+    focused = true; at = i; document.body.classList.add('one'); size.forEach(s => s.to = 1); every(tick);
+    ps.forEach((p, k) => p.classList.toggle('on', stories[i].lines.includes(k + 1)));
+    cs.forEach((c, k) => c.el.style.opacity = k === i ? 1 : .35);
+    const firstLine = ps[stories[i].lines[0] - 1], y = firstLine.getBoundingClientRect().top + scrollY - innerHeight * .46;
+    scrollTo({ top: Math.max(0, y), behavior: still ? 'auto' : 'smooth' });
+  }
+  document.getElementById('all').onclick = () => { focused = false; passed = -1; read(); document.body.classList.remove('one'); cs.forEach(c => c.el.style.opacity = 1); };
+})();
+</script>
+</body>
+</html>

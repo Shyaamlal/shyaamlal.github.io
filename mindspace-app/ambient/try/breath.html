@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0d2c">
+<title>Breath: what keeps coming back</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  body { height: 100dvh; overflow: hidden; display: flex; flex-direction: column; cursor: pointer; }
+  #map { position: relative; flex: none; height: 42dvh; }
+  #map .c { transition: opacity 2.4s ease-in-out; }
+  #map .c .disc { transition: transform 2.4s ease-in-out; }
+  #map .c .label { transition: opacity 2.4s ease-in-out; }
+  #stage { position: relative; flex: 1; margin: 0 1.6rem; }
+  #stage .what { position: absolute; top: .2rem; left: 0; right: 0; margin: 0; color: var(--soft); text-align: center; transition: opacity 1.6s ease-in-out; }
+  #stage .line { position: absolute; top: 3rem; left: 0; right: 0; margin: 0; text-align: center; font-size: 1.375rem; line-height: 1.4; opacity: 0; transition: opacity 1.8s ease-in-out; }
+  #stage .line small { display: block; margin-bottom: .3rem; color: var(--soft); font-size: .9375rem; }
+  #stage .line.in { opacity: 1; }
+  .foot { flex: none; margin: 0; padding: 0 1.4rem calc(1rem + env(safe-area-inset-bottom)); text-align: center; color: var(--soft); font-size: .9375rem; }
+</style>
+</head>
+<body>
+<div class="top"><h1>What keeps coming back</h1><p id="count">&nbsp;</p></div>
+<div id="map" aria-hidden="true"></div>
+<div id="stage" aria-live="polite"><p class="what" id="what"></p></div>
+<p class="foot" id="foot">Touch anywhere to stay on a line.</p>
+<script src="../stories.js"></script>
+<script src="common.js"></script>
+<script>
+(() => {
+  // Breath: nothing to do. One story at a time comes up, and its lines appear one by one, slowly, the way a thought comes back.
+  // Touch to stay on a line; touch again to go on. Every move is a slow fade; nothing pops.
+  const { lines, stories, layout, drawMap, readList, span, date, still, el } = MS;
+  const map = document.getElementById('map'), stage = document.getElementById('stage'), what = document.getElementById('what');
+  const { R, P } = layout(map.clientWidth, map.clientHeight, .95), { cs, ls } = drawMap(map, R, P);
+  cs.forEach(c => { c.grow(1); c.label.style.opacity = 0; c.el.tabIndex = -1; }); ls.forEach(l => { l.el.style.transition = 'opacity 2.4s'; l.el.style.opacity = l.full; });
+  const order = stories.map((_, i) => i).sort((a, b) => stories[b].lines.length - stories[a].lines.length);
+  const HOLD = still ? 6000 : 4600, FADE = 1800;
+  let s = 0, k = -1, paused = false, timer, shown = null;
+
+  function light(i) {
+    cs.forEach((c, j) => { c.el.style.opacity = i < 0 || j === i ? 1 : .22; c.disc.style.transform = `scale(${j === i ? 1.08 : 1})`; c.label.style.opacity = j === i ? 1 : 0; c.glow.style.transition = 'opacity 2.4s'; c.shine(j === i ? .8 : 0); });
+    ls.forEach(l => l.el.style.opacity = i < 0 ? l.full : (l.i === i || l.j === i) ? l.full : .05);
+  }
+  function next() {
+    clearTimeout(timer); if (paused) return;
+    const i = order[s], ls_ = stories[i].lines;
+    if (k === -1) { light(i); what.style.opacity = 0; setTimeout(() => { what.textContent = `${stories[i].words} · ${span(i)}`; what.style.opacity = 1; }, 600); document.getElementById('count').textContent = `${s + 1} of ${order.length}`; }
+    k++;
+    if (shown) { const old = shown; old.classList.remove('in'); setTimeout(() => old.remove(), FADE + 100); shown = null; }
+    if (k >= ls_.length) { k = -1; s = (s + 1) % order.length; light(-1); what.style.opacity = 0; timer = setTimeout(next, 3200); return; }
+    const [d, w] = lines[ls_[k] - 1], p = el('p', 'line'); p.append(el('small', '', date(d)), w); stage.append(p);
+    setTimeout(() => p.classList.add('in'), FADE * .6); shown = p;
+    timer = setTimeout(next, HOLD + FADE);
+  }
+  document.body.addEventListener('click', () => { paused = !paused; document.getElementById('foot').textContent = paused ? 'Staying here. Touch to go on.' : 'Touch anywhere to stay on a line.'; if (!paused) next(); else clearTimeout(timer); });
+  timer = setTimeout(next, 1500);
+})();
+</script>
+</body>
+</html>

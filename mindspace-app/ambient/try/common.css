@@ -1,0 +1,30 @@
+:root { --bg: #0a0d2c; --ink: #f1efff; --soft: #c3c7f2; --disc: #262c6a; --warm: #ffe9a8; --line: #aab3ff; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 500 1.0625rem/1.45 system-ui, -apple-system, sans-serif; -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
+button { font: inherit; color: inherit; touch-action: manipulation; }
+.top { padding: calc(.9rem + env(safe-area-inset-top)) 1.4rem 0; }
+.top h1 { margin: 0; font-size: 1.25rem; font-weight: 650; }
+.top p { margin: .1rem 0 0; color: var(--soft); min-height: 1.45em; }
+.back { min-height: 44px; padding: 0 .2rem; border: 0; background: none; color: var(--warm); font-weight: 600; cursor: pointer; }
+.note { padding: 0 1.4rem; color: var(--soft); font-size: .9375rem; }
+
+/* A story: a disc that can grow, and its words, which stay the same size */
+.c { position: absolute; left: 0; top: 0; width: 0; height: 0; border: 0; padding: 0; background: none; cursor: pointer; }
+.c .disc { position: absolute; border-radius: 50%; background: radial-gradient(circle at 50% 38%, #323a86, var(--disc) 70%); box-shadow: 0 0 30px #8f9bff40; will-change: transform; }
+.c.wish .disc { background: radial-gradient(circle, #0a0d2c 62%, #ffcf5c18); box-shadow: inset 0 0 0 2px var(--warm), 0 0 24px #ffcf5c30; }
+.c .glow { position: absolute; border-radius: 50%; background: radial-gradient(circle, #b9c0ff55, transparent 70%); opacity: 0; will-change: opacity, transform; pointer-events: none; }
+.c .label { position: absolute; display: grid; place-items: center; text-align: center; font-size: 1rem; line-height: 1.2; will-change: opacity; pointer-events: none; }
+.c .label small { display: block; margin-top: .2rem; color: var(--soft); font-size: .9375rem; }
+.c.wish .label { color: var(--warm); } .c.wish .label small { color: #f3dc9b; }
+svg.links { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+svg.links line { stroke: var(--line); stroke-linecap: round; }
+
+/* A story's lines */
+ol.lines { margin: 0; padding: 0 0 0 1.1rem; list-style: none; border-left: 2px solid #2e3477; }
+ol.lines li { position: relative; margin: 0 0 1.25rem; padding-left: .3rem; font-size: 1.1875rem; line-height: 1.4; }
+ol.lines li::before { content: ""; position: absolute; left: -1.62rem; top: .45rem; width: .7rem; height: .7rem; border-radius: 50%; background: var(--line); box-shadow: 0 0 12px 2px #8f9bff; }
+ol.lines li small { display: block; color: var(--soft); font-size: .9375rem; }
+ol.lines li.gap { margin-top: -.55rem; color: var(--soft); font-size: .9375rem; font-style: italic; } ol.lines li.gap::before { display: none; }
+.notice { margin: 2rem 0 1rem; }
+.notice label { display: block; margin-bottom: .5rem; font-size: 1.1875rem; }
+.notice textarea { width: 100%; min-height: 5.5rem; padding: .8rem 1rem; border: 2px solid #b9bdf0; border-radius: 14px; background: none; color: var(--ink); font: inherit; resize: vertical; }
