@@ -1,0 +1,29 @@
+/* The sign-in screen and the "Me" sheet. Plain, like the day page: system font, 17 px and up, 44 px to touch. */
+.ms-gate { position: fixed; inset: 0; z-index: 100; overflow-y: auto; padding: calc(18vh + env(safe-area-inset-top)) 28px 40px; background: #f9fafb; color: #101828; font: 400 17px/1.5 system-ui, -apple-system, sans-serif; }
+.ms-gate > * { max-width: 26rem; margin-left: auto; margin-right: auto; }
+.ms-gate h1 { margin-top: 0; margin-bottom: .6rem; font-size: 1.9rem; font-weight: 650; letter-spacing: -.01em; }
+.ms-gate p { margin-top: 0; }
+.ms-gate form { display: flex; flex-direction: column; gap: .6rem; margin-top: 1.4rem; }
+.ms-gate label { font-weight: 600; font-size: .9375rem; color: #475467; }
+.ms-gate input { min-height: 50px; padding: 0 14px; border: 1px solid #d0d5dd; border-radius: 12px; background: #fff; color: inherit; font: inherit; font-size: 1.125rem; }
+.ms-gate input:focus { outline: 3px solid #b9c0ff; border-color: #4b4fa8; }
+.ms-gate #ms-code { letter-spacing: .3em; font-size: 1.4rem; }
+.ms-gate button[type="submit"], .ms-sheet-me > button:not(.ms-plain) { min-height: 50px; margin-top: .4rem; border: 0; border-radius: 25px; background: #0a0d2c; color: #ffe9a8; font: 600 17px/1 system-ui, -apple-system, sans-serif; cursor: pointer; touch-action: manipulation; }
+.ms-gate button:disabled { opacity: .55; }
+.ms-note { min-height: 1.5em; margin-top: 1rem; color: #b42318; }
+.ms-plain { display: block; min-height: 44px; margin-top: .6rem; padding: 0 2px; border: 0; background: none; color: #4b4fa8; font: 600 16px/1.25 system-ui, -apple-system, sans-serif; cursor: pointer; touch-action: manipulation; }
+#ms-me { position: fixed; right: calc(14px + env(safe-area-inset-right)); top: calc(10px + env(safe-area-inset-top)); z-index: 40; min-width: 44px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 22px; background: transparent; color: #4b4fa8; font: 600 16px/1 system-ui, -apple-system, sans-serif; cursor: pointer; touch-action: manipulation; }
+.ms-sheet-me { width: min(30rem, calc(100vw - 32px)); margin: auto auto calc(16px + env(safe-area-inset-bottom)); padding: 22px 22px 12px; border: 0; border-radius: 22px; background: #fff; color: #101828; font: 400 17px/1.5 system-ui, -apple-system, sans-serif; box-shadow: 0 10px 40px rgb(0 0 0 / .25); }
+.ms-sheet-me::backdrop { background: rgb(10 13 44 / .45); }
+.ms-sheet-me p { margin: 0 0 .8rem; } .ms-who { font-weight: 600; } .ms-where { color: #475467; font-size: .9375rem; }
+.ms-sheet-me > button:not(.ms-plain) { width: 100%; padding: 0 16px; }
+.ms-close { margin-left: auto; }
+body:has(.ProseMirror:focus) #ms-me, body:has(.ms-gate) #ms-me { display: none; }
+@media (prefers-color-scheme: dark) {
+  .ms-gate { background: #101828; color: #f2f4f7; } .ms-gate label { color: #d0d5dd; }
+  .ms-gate input { background: #1d2939; border-color: #475467; } .ms-note { color: #fda29b; }
+  .ms-plain, #ms-me { color: #b9c0ff; }
+  .ms-sheet-me { background: #1d2939; color: #f2f4f7; } .ms-where { color: #d0d5dd; }
+}
+.ms-preview { position: fixed; left: 0; right: 0; top: 0; z-index: 101; margin: 0; padding: calc(10px + env(safe-area-inset-top)) 20px 10px; background: #ffe9a8; color: #14102e; font: 500 15px/1.4 system-ui, -apple-system, sans-serif; text-align: center; }
+.ms-preview[hidden] { display: none; }
