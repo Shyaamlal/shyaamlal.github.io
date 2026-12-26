@@ -18,7 +18,7 @@
   h1 { margin: 0; font-size: 1.25rem; font-weight: 650; }
   .when { margin: .1rem 0 0; color: #c3c7f2; }
   .about { margin: .2rem 0 0; color: #f1efff; }
-  .about:empty { display: none; }
+  .about { min-height: 1.45em; } /* room kept for it, so the map is measured with it there */
   .plain { min-height: 44px; margin: -.6rem -.4rem 0 0; padding: 0 .4rem; border: 0; background: none; color: #ffe9a8; font-weight: 600; }
   .scroller { position: relative; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; }
   .scroller::-webkit-scrollbar { display: none; }
@@ -46,7 +46,7 @@
   .sheet { position: absolute; inset: 0; z-index: 3; overflow-y: auto; padding: 0 1.4rem calc(2rem + env(safe-area-inset-bottom)); opacity: 0; pointer-events: none; overscroll-behavior: contain; }
   .sheet.on { pointer-events: auto; }
   .bar { position: sticky; top: 0; z-index: 1; margin: 0 -1.4rem; padding: env(safe-area-inset-top) 1rem 0; transition: background .4s; }
-  .sheet.scrolled .bar { background: linear-gradient(#0a0d2c 75%, #0a0d2c00); }
+  .sheet.scrolled .bar { background: linear-gradient(#0a0d2c 80%, #0a0d2c00); transition: none; }
   .bar .plain { margin: 0; }
   .head { min-height: 21dvh; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 1rem; text-align: center; }
   h2 { margin: 0; font-size: 1.6rem; line-height: 1.2; font-weight: 650; }
@@ -58,6 +58,8 @@
   ol.lines li::before { content: ""; position: absolute; left: -1.62rem; top: .45rem; width: .7rem; height: .7rem; border-radius: 50%; background: #aab3ff; box-shadow: 0 0 12px 2px #8f9bff; }
   ol.lines li small { display: block; color: #c3c7f2; font-size: .9375rem; }
   ol.lines li.gap { margin-top: -.55rem; color: #c3c7f2; font-size: .9375rem; font-style: italic; } ol.lines li.gap::before { display: none; }
+  .choose { display: flex; gap: 1.2rem; margin-top: .2rem; } .choose .plain { margin: 0; padding: 0 .2rem; font-size: 1rem; }
+  ol.sounds li::before { background: none; box-shadow: inset 0 0 0 2px #aab3ff; }
   .made { margin-top: 2rem; color: #c3c7f2; font-size: .9375rem; }
   .todo { background: #0a0d2c; transition: opacity .35s; }
   .todo.on { opacity: 1; }
@@ -76,7 +78,7 @@
     <main class="scroller"><div class="world"></div></main>
     <footer>
       <p class="hint" aria-live="polite">Touch one to go into it.</p>
-      <div class="doors"><button type="button" class="today" hidden>Back to today</button><button type="button" class="todos">Just the to-dos</button></div>
+      <div class="doors"><button type="button" class="todos">Just the to-dos</button></div>
       <div class="times" role="group" aria-label="How far back"><button type="button" data-days="-1">Since last time</button><button type="button" data-days="30">Month</button><button type="button" data-days="91">3 months</button><button type="button" data-days="0">All</button></div>
     </footer>
   </div>
@@ -111,12 +113,25 @@
   const every = job => { jobs.add(job); if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); } };
 
   function mount(host, { inDay = false, onClose = () => {} } = {}) {
-    const J = window.JOURNAL, { lines, stories } = J, END = J.yesterday, dayOf = n => lines[n - 1][0];
+    const J = window.JOURNAL, { lines } = J, END = J.yesterday, dayOf = n => lines[n - 1][0];
+    // Her own tags (#saying-yes in a line) are certain; Claude's stories are guesses. A tag takes over the story it
+    // shares most lines with (the way Google Photos lets you name a group once): her tagged lines are in it for sure,
+    // and the story's other lines are offered under "These sound like it too", to Add or say Not this. Kept on this phone.
+    const CHOSEN = 'mindspace.demo.tags', chosen = (() => { try { return JSON.parse(localStorage.getItem(CHOSEN)) || {}; } catch { return {}; } })();
+    const keep = () => { try { localStorage.setItem(CHOSEN, JSON.stringify(chosen)); } catch {} };
+    const stories = J.stories.map(s => ({ words: s.words, lines: s.lines.slice() })), tagged = {};
+    lines.forEach(([, w], k) => { for (const m of w.matchAll(/#([\p{L}\d][\p{L}\d_-]*)/gu)) (tagged[m[1].toLowerCase()] ||= []).push(k + 1); });
+    for (const [tag, ns] of Object.entries(tagged)) {
+      let best = -1, most = 0; stories.forEach((st, i) => { const o = st.tag ? 0 : ns.filter(n => st.lines.includes(n)).length; if (o > most) { most = o; best = i; } });
+      const ch = chosen[tag] ||= { add: [], no: [] }, pool = best >= 0 ? stories[best].lines : [];
+      const st = { words: '#' + tag.replace(/-/g, ' '), tag, mine: ns, lines: [...new Set([...ns, ...ch.add])].sort((a, b) => a - b), sounds: pool.filter(n => !ns.includes(n) && !ch.add.includes(n) && !ch.no.includes(n)) };
+      best >= 0 ? stories[best] = st : stories.push(st);
+    }
     const LOOKED = addDays(END, -7); // the demo pretends she last looked a week before her last line
     const root = host.attachShadow({ mode: 'open' }); root.innerHTML = `<style>${CSS}</style>${HTML}`;
     const $ = s => root.querySelector(s), scroller = $('.scroller'), world = $('.world'), read = $('.read'), todo = $('.todo'), measure = $('.measure'), hint = $('.hint');
     const fades = [$('.top'), $('footer')];
-    if (inDay) { $('.done').hidden = false; $('.today').hidden = false; }
+    if (inDay) $('.done').hidden = false;
 
     // Which stories come up together: they share a line, or two of their lines fall on the same day or the next.
     const links = []; stories.forEach((a, i) => stories.forEach((b, j) => { if (j <= i) return; let s = 0; for (const x of a.lines) for (const y of b.lines) if (x === y || apart(dayOf(x), dayOf(y)) <= 1) s++; if (s) links.push({ i, j, s }); }));
@@ -142,13 +157,20 @@
       return needs[k] = hi;
     }
     function place(d) {
-      const W = scroller.clientWidth, H0 = scroller.clientHeight - 10, start = startOf(d);
+      const W = scroller.clientWidth, H0 = scroller.clientHeight - 10, start = startOf(d); curStart = start;
       C.forEach(c => { c.now = c.s.lines.filter(n => dayOf(n) >= start && dayOf(n) <= END); c.before = c.s.lines.filter(n => dayOf(n) < start); });
       let on = C.map((c, i) => c.now.length ? i : -1).filter(i => i >= 0);
       if (d === -1) on = on.sort((a, b) => dayOf(C[b].now.at(-1)) < dayOf(C[a].now.at(-1)) ? -1 : 1).slice(0, 5);
-      const most = Math.max(1, ...on.map(i => C[i].now.length)), unit = W / 7.5, R = {};
-      for (const i of on) R[i] = Math.min(W * .42, Math.max(need(say(C[i])), unit * (.7 + .6 * Math.sqrt(C[i].now.length / most))));
-      for (let k = 0, H = H0; ; k++, H *= 1.15) { const P = arrange(on, R, W, H); if (P.fits || k > 8) return { on, R, P, H, start }; }
+      const most = Math.max(1, ...on.map(i => C[i].now.length)), unit = W / 7.5;
+      // First the circles give up some of their extra size (never the room for her words); only then does the map get taller and scroll.
+      for (const [f, h] of [[1, 1], [.85, 1], [.7, 1], [.55, 1], [.45, 1], [.7, 1.15], [.7, 1.32], [.7, 1.52], [.7, 1.75], [.7, 2], [.7, 2.3], [.7, 2.65], [.7, 3]]) {
+        const R = {}; for (const i of on) R[i] = Math.min(W * .46, Math.max(need(say(C[i])), unit * f * (.55 + 1.15 * Math.sqrt(C[i].now.length / most))));
+        const H = H0 * h, P = arrange(on, R, W, H);
+        if (P.fits || h === 3) { // close the empty space above and below, and centre them when they fit on the screen
+          const lo = Math.min(...on.map(i => P[i][1] - R[i])), hi = Math.max(...on.map(i => P[i][1] + R[i])), span = hi - lo + 12, Hs = Math.max(H0, span), dy = (Hs - span) / 2 + 6 - lo;
+          for (const i of on) P[i][1] += dy; return { on, R, P, H: Hs, start };
+        }
+      }
     }
     function arrange(on, R, W, H) {
       const P = {}, pad = 14;
@@ -159,12 +181,17 @@
         for (const i of on) for (const j of on) { if (j <= i) continue; const dx = P[j][0] - P[i][0], dy = P[j][1] - P[i][1], d = Math.hypot(dx, dy) || .1, want = R[i] + R[j] + pad; if (d < want) { const f = (want - d) / 2; P[i][0] -= dx / d * f; P[i][1] -= dy / d * f; P[j][0] += dx / d * f; P[j][1] += dy / d * f; } }
         for (const i of on) { const p = P[i], z = R[i]; if (step < 440) { p[0] += (W / 2 - p[0]) * .01; p[1] += (H / 2 - p[1]) * .01; } p[0] = Math.max(z + 4, Math.min(W - z - 4, p[0])); p[1] = Math.max(z + 4, Math.min(H - z - 4, p[1])); }
       }
+      // Last, only push apart: nothing pulls any more, so whatever still touches gets room.
+      for (let step = 0; step < 300; step++) {
+        for (const i of on) for (const j of on) { if (j <= i) continue; const dx = P[j][0] - P[i][0], dy = P[j][1] - P[i][1], d = Math.hypot(dx, dy) || .1, want = R[i] + R[j] + pad; if (d < want) { const f = (want - d) / 2 + .5; P[i][0] -= dx / d * f; P[i][1] -= dy / d * f; P[j][0] += dx / d * f; P[j][1] += dy / d * f; } }
+        for (const i of on) { const p = P[i], z = R[i]; p[0] = Math.max(z + 4, Math.min(W - z - 4, p[0])); p[1] = Math.max(z + 4, Math.min(H - z - 4, p[1])); }
+      }
       P.fits = on.every(i => on.every(j => i === j || Math.hypot(P[i][0] - P[j][0], P[i][1] - P[j][1]) >= R[i] + R[j] + 6));
       return P;
     }
 
     // Changing the time: words fade out, circles ease to their new places, words fade back in.
-    let days = -1, first = true, at = -1, shown = [], fromDay = null; const seen = new Set();
+    let days = -1, first = true, at = -1, shown = [], fromDay = null, curStart = '0', changed = false; const seen = new Set();
     function show(d) {
       days = d; root.querySelectorAll('.times button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.days === d));
       const { on, R, P, H, start } = place(d); shown = on;
@@ -189,7 +216,8 @@
       C.forEach((c, i) => c.b.classList.toggle('seen', days === -1 && seen.has(i)));
       const done = days === -1 && shown.length && shown.every(i => seen.has(i));
       hint.classList.toggle('end', !!done);
-      hint.textContent = done ? `That's what came back since ${date(LOOKED)}.` : !shown.length ? 'Nothing new since then.' : 'Touch one to go into it.';
+      hint.textContent = done ? `That's what came back since ${date(LOOKED)}.` : !shown.length ? 'Nothing new since then.' : seen.size ? '' : 'Touch one to go into it.';
+      hint.hidden = !hint.textContent;
     }
 
     // One loop moves everything. Going in has three steps, so there is only ever one set of words to read:
@@ -217,7 +245,8 @@
         const cx = from.left + c.x.value, cy = from.top + c.y.value, tx = W / 2, ty = innerHeight * .01 - read.scrollTop;
         world.style.transform = `translate3d(${(cx + (tx - cx) * m) - from.left - c.x.value * S}px, ${(cy + (ty - cy) * m) - from.top - c.y.value * S}px, 0) scale(${S})`;
         read.style.opacity = inn; fades.forEach(f => f.style.opacity = out);
-        if (z.to === 0 && !z.moving()) { world.style.transform = ''; C.forEach(o => o.label.style.opacity = ''); fades.forEach(f => f.style.opacity = ''); read.style.opacity = 0; at = -1; root.querySelector('.app').classList.remove('going'); ending(); }
+        // Back on the map: done once it looks done.
+        if (z.to === 0 && z.value < .004) { z.value = 0; z.v = 0; world.style.transform = ''; C.forEach(o => o.label.style.opacity = ''); fades.forEach(f => f.style.opacity = ''); read.style.opacity = 0; at = -1; root.querySelector('.app').classList.remove('going'); ending(); if (changed) { changed = false; show(days); } }
       }
       return moving;
     }
@@ -234,10 +263,24 @@
       $('.back').textContent = fromDay ? `‹ Back to ${date(fromDay)}` : '‹ Back to the map';
       $('.read h2').textContent = c.s.words;
       $('.read .span').textContent = !days ? `${cap(times(all.length))} since ${date(firstDay)}.` : `${cap(times(c.now.length))} ${NAME(days)}. ` + (c.before.length ? `${cap(times(all.length))} since ${date(firstDay)}.` : `It's new ${NAME(days)}.`);
-      const box = $('.lines-box'); box.replaceChildren(list(days ? c.now : all, false));
-      if (days && c.before.length) box.append(el('h3', '', 'Earlier'), list(c.before, true));
+      fillStory(i);
       read.scrollTop = 0; read.classList.remove('scrolled'); read.classList.add('on'); read.removeAttribute('aria-hidden');
       $('.back').focus({ preventScroll: true }); every(tick);
+    }
+    function fillStory(i) {
+      const c = C[i], all = c.s.lines.filter(n => dayOf(n) <= END), box = $('.lines-box');
+      c.now = all.filter(n => dayOf(n) >= curStart); c.before = all.filter(n => dayOf(n) < curStart);
+      box.replaceChildren(list(days ? c.now : all, false));
+      if (days && c.before.length) box.append(el('h3', '', 'Earlier'), list(c.before, true));
+      if (!c.s.sounds || !c.s.sounds.length) return;
+      // Lines Claude thinks belong to her tag. She says yes or no; it's her tag.
+      const ol = el('ol', 'lines sounds'); box.append(el('h3', '', 'These sound like it too'), ol);
+      c.s.sounds.filter(n => dayOf(n) <= END).forEach(n => {
+        const li = el('li'), row = el('div', 'choose'), yes = el('button', 'plain', 'Add'), no = el('button', 'plain', 'Not this');
+        yes.type = no.type = 'button'; li.append(el('small', '', date(dayOf(n))), lines[n - 1][1], row); row.append(yes, no); ol.append(li);
+        const pick = add => { const ch = chosen[c.s.tag]; (add ? ch.add : ch.no).push(n); keep(); c.s.sounds = c.s.sounds.filter(x => x !== n); if (add) c.s.lines = [...c.s.lines, n].sort((a, b) => a - b); changed = true; const y = read.scrollTop; fillStory(i); read.scrollTop = y; };
+        yes.onclick = () => pick(true); no.onclick = () => pick(false);
+      });
     }
     function list(ns, old) {
       const ol = el('ol', 'lines');
@@ -248,7 +291,7 @@
       });
       return ol;
     }
-    function closeStory() { if (fromDay) return hide(); ending(); z.to = 0; read.classList.remove('on'); read.setAttribute('aria-hidden', 'true'); every(tick); }
+    function closeStory() { if (fromDay) return hide(); ending(); if (changed && at >= 0) fill(C[at].inner, say(C[at])); z.to = 0; read.classList.remove('on'); read.setAttribute('aria-hidden', 'true'); every(tick); }
     read.addEventListener('scroll', () => { read.classList.toggle('scrolled', read.scrollTop > 30); every(tick); }, { passive: true });
     $('.back').onclick = closeStory;
 
@@ -275,7 +318,7 @@
       host.classList.remove('on'); closeTodos();
       setTimeout(() => { host.hidden = true; z.value = z.to = 0; at = -1; read.classList.remove('on'); read.style.opacity = 0; world.style.transform = ''; fades.forEach(f => f.style.opacity = ''); C.forEach(o => o.label.style.opacity = ''); root.querySelector('.app').classList.remove('going'); onClose(); }, still ? 0 : 360);
     }
-    $('.done').onclick = hide; $('.today').onclick = hide;
+    $('.done').onclick = hide;
     addEventListener('keydown', e => { if (e.key !== 'Escape' || host.hidden) return; todo.classList.contains('on') ? closeTodos() : at >= 0 ? closeStory() : inDay && hide(); });
     root.querySelectorAll('.times button').forEach(b => b.onclick = () => { if (+b.dataset.days !== days && z.to === 0) show(+b.dataset.days); });
     let resized; addEventListener('resize', () => { clearTimeout(resized); resized = setTimeout(() => { if (!host.hidden && at < 0) { first = true; show(days); } }, 250); });
@@ -285,6 +328,7 @@
       open() { showAll(); requestAnimationFrame(start); },
       openStory(i, back) { showAll(); requestAnimationFrame(() => { start(); setTimeout(() => openStory(i, back), 60); }); },
       storyOf: n => C.map((c, i) => c.s.lines.includes(n) ? i : -1).filter(i => i >= 0),
+      words: i => C[i].s.words,
     };
   }
   window.MSReview = { mount };

@@ -24,7 +24,7 @@
     if (!found.length) { box.hidden = true; shownKey = ''; return; }
     if (key !== shownKey) {
       shownKey = key; box.replaceChildren();
-      found.slice(0, 3).forEach(({ i, day }) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = star; b.append(`${J.stories[i].words}: see earlier lines`); b.onclick = () => review.openStory(i, day); box.append(b); });
+      found.slice(0, 3).forEach(({ i, day }) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = star; b.append(`${review.words(i)}: see earlier lines`); b.onclick = () => review.openStory(i, day); box.append(b); });
     }
     const last = ps.at(-1).getBoundingClientRect();
     box.style.top = (last.bottom + 14) + 'px'; box.hidden = false;
