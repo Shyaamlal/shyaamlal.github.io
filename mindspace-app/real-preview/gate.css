@@ -27,3 +27,10 @@ body:has(.ProseMirror:focus) #ms-me, body:has(.ms-gate) #ms-me { display: none; 
 }
 .ms-preview { position: fixed; left: 0; right: 0; top: 0; z-index: 101; margin: 0; padding: calc(10px + env(safe-area-inset-top)) 20px 10px; background: #ffe9a8; color: #14102e; font: 500 15px/1.4 system-ui, -apple-system, sans-serif; text-align: center; }
 .ms-preview[hidden] { display: none; }
+/* On a laptop or tablet: the day page in a centred column, about a book page wide. Phones are unchanged. */
+@media (min-width: 760px) {
+  #root { max-width: 680px; margin: 0 auto; }
+  #root .w-screen { width: 680px; }
+  #root .right-safe-offset-6 { right: calc(50% - 340px + 1.5rem); }
+  #ms-me { right: calc(50% - 340px + 14px); }
+}
