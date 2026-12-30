@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Inter:wght@400;500;600&display=swap">
-<meta name="description" content="Speak or type into your daily note. Ask Mindspace to gather your to-dos and bring back related thoughts from different weeks, in your own words.">
+<meta name="description" content="Speak or type into your daily note. When you ask, you see your to-dos in one place, and where the same thought came up weeks apart, in your own words.">
 <script>
   /* Motion is an enhancement: without it (or without JS) the page shows the calm end state. */
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
@@ -17,6 +17,10 @@
 <meta property="og:title" content="Mindspace · A digital journal that helps you clear your head and see what repeats">
 <meta property="og:description" content="Try four weeks in a sample journal. See scattered entries turn into to-dos, open questions and patterns you can name for yourself.">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://shyaamlal.github.io/mindspace-3/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root {
   --night: #16151b;
@@ -314,7 +318,7 @@ html:has(#demo[open]){overflow:hidden}
  <div class="month" role="tabpanel" id="panel-weeks" aria-labelledby="tab-weeks">
   <header class="month-title">
    <h3>What keeps coming back?</h3>
-   <p>Speak or type into a daily note. When you ask, Mindspace gathers your to-dos and shows you where the same thought came up weeks apart.</p>
+   <p>Speak or type into a daily note. When you ask, you see your to-dos in one place, and where the same thought came up weeks apart.</p>
    <p>Most of us don’t notice how often the same thought comes back. Once you see it, you can choose what to do about it.</p>
    <p class="example">Four weeks in Maya’s journal</p>
   </header>
@@ -380,7 +384,7 @@ html:has(#demo[open]){overflow:hidden}
    </details>
    <details>
     <summary>What happens to your words?</summary>
-    <p>Mindspace uses AI to sort your lines; no person reads them but you. Your words are stored in the EU, and you can delete any of them, or all of them, at any time.</p>
+    <p>Your words are stored in the EU. If you record, or ask for a review, they go to AI services in the US to be turned into text or sorted. I could technically read the database, because I run it. You can delete anything you write. A hidden copy stays for about 30 days, in case of a mistake.</p>
     <p>The sample journals are fictional, with preset connections. Anything you type in them stays in this browser tab and is never sent or saved. Choose “Start over” or reload the page to clear it.</p>
    </details>
  </div>
@@ -390,7 +394,7 @@ html:has(#demo[open]){overflow:hidden}
 <section class="join light" id="join" tabindex="-1" aria-labelledby="join-h">
  <div class="col">
   <h2 id="join-h">Want to try it?</h2>
-  <p>I’m Shyaam, and I’m building Mindspace for people who write things down and rarely get around to looking back. Send me a quick email and I’ll let you know when you can try it.</p>
+  <p>I’m Shyaam, and I’m building Mindspace for people who write things down and rarely get around to looking back. I’m starting with a few people, and I’ll set it up with you. Send me a quick email and I’ll let you know when you can try it.</p>
   <a class="cta" href="mailto:moti.coach@gmail.com?subject=Mindspace%20early%20access&amp;body=Hi%20Shyaam%2C%0A%0AI%E2%80%99d%20like%20to%20try%20Mindspace%20when%20early%20access%20opens.">Email Shyaam <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></svg></a>
   <p class="small">Opens your email app. No journal entries needed.</p>
  </div>
